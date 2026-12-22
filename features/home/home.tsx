@@ -5,16 +5,17 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, ChevronRight, Plus } from "lucide-react";
 import { FullLogo } from "@/components/brand/logo";
 import { CarArt, Icon, type IconName } from "@/components/brand/art";
-import { PartnerLogo } from "@/components/brand/partner-logo";
 import { Button } from "@/components/ui/button";
 import { CompatBadge, SectionTitle } from "@/components/ui/bits";
 import { Switch } from "@/components/ui/form";
 import { useApp } from "@/contexts/app-state";
 import { bestSaving, buildCatalog } from "@/features/store/catalog";
-import { OfferCard } from "@/features/store/offer-card";
 import { BrandCarousel } from "./brand-carousel";
+import { CategoryGrid } from "./category-grid";
+import { ChannelCard } from "./channel-card";
+import { PriceRow } from "./price-row";
+import { StoreCards } from "./store-cards";
 import { SearchBar } from "@/features/store/search-bar";
-import { CATEGORIES } from "@/mock/seed";
 import { cn } from "@/utils/cn";
 import { formatCLP } from "@/utils/money";
 import { formatPlate } from "@/utils/plate";
@@ -33,7 +34,6 @@ export function Home() {
   const [query, setQuery] = useState("");
   const [mine, setMine] = useState(true);
   const catalog = buildCatalog(vehicle, parts, offers, stores);
-  const compatible = catalog.filter((e) => e.status === "COMPATIBLE");
   const deal = vehicle && bestSaving(catalog);
   const search = () => {
     const params = new URLSearchParams();
@@ -63,6 +63,10 @@ export function Home() {
 
       <BrandCarousel />
 
+      <CategoryGrid />
+
+      <PriceRow catalog={catalog} vehicle={vehicle} />
+
       <section>
         <SectionTitle>Servicios</SectionTitle>
         <ul className="grid grid-cols-3 gap-3">{SERVICES.map((s) => <li key={s.name}><Link href={s.href} className={cn(tile, s.tone, "h-full")}><span className="grid size-18 place-items-center rounded-full border-[3px] border-black bg-surface text-black"><Icon name={s.icon} className="size-12" /></span>{s.name}</Link></li>)}</ul>
@@ -87,42 +91,9 @@ export function Home() {
         </section>
       )}
 
-      <section>
-        <SectionTitle>Categorías</SectionTitle>
-        <ul className="grid grid-cols-4 gap-2 lg:grid-cols-8">
-          {CATEGORIES.map((c) => <li key={c.id}><Link href={`/tienda?categoria=${c.id}`} className="flex h-full flex-col items-center gap-1.5 rounded-xl py-2 text-center text-[13px] font-bold leading-tight hover:bg-yellow/20"><Icon name={c.id} className="size-12" />{c.label}</Link></li>)}
-        </ul>
-      </section>
+      <StoreCards stores={stores} offers={offers} />
 
-      {compatible.length > 0 && (
-        <section>
-          <SectionTitle action={<Link href="/tienda" className={more}>Ver todo<ChevronRight aria-hidden className="size-5" /></Link>}>Para tu {vehicle!.nickname || vehicle!.model}</SectionTitle>
-          <ul tabIndex={0} aria-label="Repuestos, desliza para ver más" className="relative -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-3">
-            {compatible.slice(0, 8).map((e) => <li key={e.part.id} className="w-44 shrink-0 snap-start"><OfferCard entry={e} /></li>)}
-          </ul>
-        </section>
-      )}
-
-      <section>
-        <SectionTitle>Nuestros partners</SectionTitle>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {stores.filter((s) => s.isPartner).map((s) => (
-            <li key={s.id}><Link href={s.kind === "taller" ? "/tienda?tab=servicios#taller" : `/tienda?tienda=${s.id}`} className="flex h-full flex-col items-center gap-2 rounded-2xl border-[3px] border-black bg-white p-3 text-center font-bold leading-tight shadow-hard">
-              <PartnerLogo storeId={s.id} name="" className="h-28 w-full sm:h-36" />{s.name}
-            </Link></li>
-          ))}
-          <li className="col-span-2 sm:col-span-1"><Link href="/sumate?tipo=colaboracion" className="flex h-full min-h-16 items-center justify-center gap-3 rounded-2xl border-[3px] border-dashed border-black p-3 text-center font-bold leading-tight transition-colors duration-300 hover:bg-yellow/20 sm:flex-col">
-            <span className="grid size-11 shrink-0 place-items-center rounded-full border-2 border-black bg-yellow"><Plus aria-hidden /></span>Incluir colaboración
-          </Link></li>
-        </ul>
-      </section>
-
-      <section>
-        <SectionTitle>También comparamos</SectionTitle>
-        <ul className="flex flex-wrap gap-2">
-          {stores.filter((s) => !s.isPartner).map((s) => <li key={s.id}><Link href={`/tienda?tienda=${s.id}`} className="flex min-h-12 items-center rounded-xl border-2 border-black bg-surface px-4 font-bold">{s.name}</Link></li>)}
-        </ul>
-      </section>
+      <ChannelCard />
 
       <section className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl border-2 border-black bg-teal px-4 py-3 text-white">
         <h2 className="font-sans text-lg font-extrabold">¿Tienes un negocio de autos?</h2>

@@ -6,7 +6,11 @@ import { AppStateProvider, useApp } from "@/contexts/app-state";
 import { BuyStep } from "@/features/cart/buy-step";
 import { ListStep } from "@/features/cart/list-step";
 import { CompareStep } from "@/features/comparator/compare-step";
+import { ChannelCard } from "@/features/home/channel-card";
 import { Home } from "@/features/home/home";
+import { PriceRow } from "@/features/home/price-row";
+import { buildCatalog } from "@/features/store/catalog";
+import { seedOffers, seedParts, seedStores } from "@/mock/seed";
 import { StorePage } from "@/features/store/store";
 import { Emergency } from "@/features/emergency/emergency";
 import { VehicleForm } from "@/features/garage/vehicle-form";
@@ -51,13 +55,13 @@ it("cambiar el auto activo cambia ofertas y recordatorios", async () => {
   show(<><AddYaris /><Home /><Reminders /></>);
   expect((await screen.findAllByRole("heading", { name: "Capó", level: 3 })).length).toBeGreaterThan(0);
   await user.click(screen.getByText("yaris"));
-  expect(screen.getByRole("heading", { name: "Para tu Yaris" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Repuestos para tu Yaris" })).toBeInTheDocument();
   expect(screen.queryByRole("heading", { name: "Capó", level: 3 })).not.toBeInTheDocument();
   expect(screen.getByText("$50.000")).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Recordatorios de tu Yaris" })).toBeInTheDocument();
   expect(screen.getByText("¿A qué kilometraje la hiciste?")).toBeInTheDocument();
   await user.click(screen.getByText("symbol"));
-  expect(screen.getByRole("heading", { name: "Para tu Symbol" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Repuestos para tu Symbol" })).toBeInTheDocument();
 });
 
 it("onboarding guiado: guarda el Symbol sin duplicarlo", async () => {
@@ -142,8 +146,11 @@ it("una marca sin precios muestra piezas para pedir, no una página vacía", asy
 it("el inicio muestra las marcas y los partners, sin 'A pedido'", async () => {
   show(<Home />);
   expect(await screen.findByRole("link", { name: "Nissan" })).toHaveAttribute("href", "/tienda?marca=Nissan");
-  expect(screen.getByRole("link", { name: "Repuestos Coroca" })).toHaveAttribute("href", "/tienda?tienda=coroca");
-  expect(screen.getByRole("link", { name: "Garage Roberto Espinoza" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /Partner.*Repuestos Coroca.*Ver tienda/ })).toHaveAttribute("href", "/tienda?tienda=coroca");
+  expect(screen.getByRole("link", { name: /Garage Roberto Espinoza.*Agendar/ })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /Comauto.*Ver precios/ })).toBeInTheDocument();
+  // Sin cotizaciones no hay enlace a una lista vacía
+  expect(screen.queryByRole("link", { name: /Adriazola/ })).not.toBeInTheDocument();
   expect(screen.queryByText("A pedido")).not.toBeInTheDocument();
 });
 
@@ -180,4 +187,20 @@ it("el inicio invita a sumarse junto a las marcas, los partners y al final", asy
   expect(await screen.findByRole("link", { name: "Incluir mi marca" })).toHaveAttribute("href", "/sumate?tipo=marca");
   expect(screen.getByRole("link", { name: "Incluir colaboración" })).toHaveAttribute("href", "/sumate?tipo=colaboracion");
   expect(screen.getByRole("link", { name: "Agrega tu servicio" })).toHaveAttribute("href", "/sumate");
+});
+
+it("sin auto, la fila de precios dice para qué auto son y no usa demostraciones", () => {
+  render(<PriceRow catalog={buildCatalog(undefined, seedParts, seedOffers, seedStores)} />);
+  const card = screen.getByRole("link", { name: "Ver precios de Capó" }).closest("li")!;
+  expect(card).toHaveTextContent(/Desde\$115\.490Renault Symbol 2018Ver 2 precios/);
+  expect(screen.queryByText("Demostración")).not.toBeInTheDocument();
+  expect(screen.queryByText("Compatible")).not.toBeInTheDocument();
+});
+
+it("el cuadro de WhatsApp solo invita al canal cuando existe el enlace", () => {
+  const { rerender } = render(<ChannelCard url="" />);
+  expect(screen.getByText("Próximamente")).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Unirme al canal" })).not.toBeInTheDocument();
+  rerender(<ChannelCard url="https://whatsapp.com/channel/prueba" />);
+  expect(screen.getByRole("link", { name: "Unirme al canal" })).toHaveAttribute("href", "https://whatsapp.com/channel/prueba");
 });

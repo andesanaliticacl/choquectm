@@ -2,6 +2,8 @@
 export const CONTACT = {
   /** Solo números, con 56 al principio. Al llenarlo, las solicitudes pasan a enviarse por WhatsApp. */
   whatsapp: "",
+  /** Enlace del canal: https://whatsapp.com/channel/... Al llenarlo aparece el botón para unirse. */
+  whatsappChannel: "",
   email: "contacto.pascualdelgado@gmail.com",
   /** Usuarios sin @ */
   instagram: "choquectm",

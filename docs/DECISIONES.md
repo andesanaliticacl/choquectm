@@ -24,3 +24,5 @@
 22. **Versión publicada sin auto de ejemplo.** En `next build` los visitantes parten sin auto ni nombre; el Symbol del fundador solo aparece en desarrollo y tests.
 23. **Guardado sin registro.** Al guardar algo por primera vez se crea un usuario anónimo de Supabase. Su sesión queda en el `localStorage` del navegador: única excepción a la regla del brief, porque sin ella no se puede reconocer a la persona al volver. No se comparte entre dispositivos.
 24. **Borrar mis datos** en el perfil elimina al usuario y todo lo suyo en cascada.
+25. **Inicio tipo vitrina** (ideas de Knasta y SoloTodo): categorías como afiches, fila de repuestos con "Desde" y tarjetas de tiendas. No hay "Hasta X%" ni "Lo más cotizado" porque no existen datos reales que lo respalden. Sin auto guardado, cada precio dice para qué auto se cotizó. Las tiendas que no son partner van con su nombre, sin logo.
+26. **Canal de WhatsApp antes que grupo:** en un grupo todos ven los números de todos. El enlace va en `whatsappChannel` (`config/contact.ts`); mientras esté vacío, el cuadro dice "Próximamente".
