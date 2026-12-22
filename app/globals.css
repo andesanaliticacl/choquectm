@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+:root {
+  --ctm-yellow: #ffc503;
+  --ctm-yellow-dark: #f0a800;
+  --ctm-black: #1b1713;
+  --ctm-ink: #3a322a;
+  --ctm-bg: #f7ecd4;
+  --ctm-surface: #fffcf3;
+  --ctm-sky: #bfe0e2;
+  --ctm-green: #16a34a;
+  --ctm-red: #c8321f;
+  --ctm-teal: #1f6f78;
+  --ctm-amber: #f59e0b;
+  /* Tonos para texto: los de arriba no alcanzan contraste AA sobre fondos claros */
+  --ctm-green-text: #166534;
+  --ctm-red-text: #a82615;
+  --ctm-amber-text: #92400e;
+  --ctm-muted: #655a4b;
+  --ctm-line: #dccfb2;
+}
+
+@theme inline {
+  --color-yellow: var(--ctm-yellow);
+  --color-yellow-dark: var(--ctm-yellow-dark);
+  --color-black: var(--ctm-black);
+  --color-ink: var(--ctm-ink);
+  --color-bg: var(--ctm-bg);
+  --color-surface: var(--ctm-surface);
+  --color-sky: var(--ctm-sky);
+  --color-green: var(--ctm-green);
+  --color-red: var(--ctm-red);
+  --color-amber: var(--ctm-amber);
+  --color-teal: var(--ctm-teal);
+  --color-green-text: var(--ctm-green-text);
+  --color-red-text: var(--ctm-red-text);
+  --color-amber-text: var(--ctm-amber-text);
+  --color-muted: var(--ctm-muted);
+  --color-line: var(--ctm-line);
+  --font-display: var(--font-slab);
+  --font-sans: var(--font-jakarta);
+  --font-script: var(--font-yellowtail);
+  --shadow-hard: 4px 4px 0 var(--ctm-black);
+  --shadow-hard-sm: 2px 2px 0 var(--ctm-black);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { background: var(--ctm-bg); color: var(--ctm-black); font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; }
+  h1, h2 { font-family: var(--font-display); font-weight: 400; line-height: 1.12; text-wrap: balance; }
+  h3 { font-weight: 800; line-height: 1.2; text-wrap: balance; }
+  /* Evita que un hijo ancho (carrusel, tabla) estire la página */
+  .grid > * { min-width: 0; }
+  button:not(:disabled), [role="button"], summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+}
+
+@utility price { font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; }
+
+/* Rayos de sol, como los afiches antiguos */
+@utility sunburst {
+  background: repeating-conic-gradient(from 0deg at 78% 45%, var(--ctm-yellow) 0 7.5deg, #ffd23c 7.5deg 15deg);
+}
+/* Franja a cuadros de carrera */
+@utility checkers {
+  height: 14px;
+  background: repeating-conic-gradient(var(--ctm-black) 0 25%, var(--ctm-surface) 0 50%) 0 0 / 14px 14px;
+}
+/* Letrero esmaltado: filete interior claro */
+@utility enamel {
+  border: 3px solid var(--ctm-black);
+  box-shadow: inset 0 0 0 3px var(--ctm-surface), 3px 4px 0 var(--ctm-black);
+}
+
+@keyframes blink { 0%, 93%, 99%, 100% { opacity: 0; } 95%, 97% { opacity: 1; } }
+@utility animate-blink { opacity: 0; animation: blink 4s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

@@ -1,0 +1,167 @@
+-- ChoqueCTM · esquema para Supabase (Postgres). Aún sin activar ni probado contra un proyecto real.
+-- Montos en CLP enteros. RLS: cada persona ve solo lo suyo; tiendas y productos son de lectura pública.
+
+create table profiles (
+  id uuid primary key references auth.users on delete cascade,
+  name text not null default '', comuna text not null default '', phone text not null default '', email text not null default '',
+  created_at timestamptz not null default now()
+);
+
+create table stores (
+  id text primary key, name text not null,
+  kind text not null check (kind in ('partner', 'taller', 'tienda')),
+  is_partner boolean not null default false,
+  address text, phone text, whatsapp text check (whatsapp ~ '^\d{8,15}$'), hours text,
+  shipping_cost integer check (shipping_cost >= 0)
+);
+
+create table vehicles (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references profiles on delete cascade,
+  plate text not null check (plate ~ '^([A-Z]{2}\d{4}|[BCDFGHJKLPRSTVWXYZ]{4}\d{2})$'),
+  make text not null, model text not null, year smallint not null check (year between 1950 and 2100),
+  version text, phase text, engine text, vin text check (vin ~ '^[A-HJ-NPR-Z0-9]{17}$'),
+  color text not null check (color ~ '^#[0-9A-Fa-f]{6}$'), nickname text,
+  mileage_km integer check (mileage_km >= 0), workshop text not null,
+  created_at timestamptz not null default now(),
+  unique (user_id, plate)
+);
+
+create table products (
+  id text primary key, name text not null, zone text not null, category text not null,
+  size text not null check (size in ('pequena', 'mediana', 'voluminosa', 'necesita-auto')),
+  side text check (side in ('izquierdo', 'derecho')),
+  keywords text[] not null default '{}', default_note text, optional boolean not null default false
+);
+
+create table offers (
+  id text primary key default gen_random_uuid()::text,
+  product_id text not null references products, store_id text not null references stores,
+  -- null = oferta pública. Con valor = cotización manual, visible solo para quien la cargó.
+  user_id uuid references profiles on delete cascade,
+  price integer not null check (price > 0), price_includes_vat boolean not null,
+  code text, kind text check (kind in ('original', 'alternativo')),
+  validity_days smallint check (validity_days > 0), valid_until date, stock integer check (stock >= 0),
+  is_demo boolean not null default false, created_at timestamptz not null default now()
+);
+create index offers_product_idx on offers (product_id);
+create index offers_user_idx on offers (user_id);
+
+-- `fitment` sigue el tipo Fitment de types/index.ts. Se asocia a una oferta o, si no hay ofertas, a la pieza.
+create table product_compatibility (
+  id uuid primary key default gen_random_uuid(),
+  offer_id text unique references offers on delete cascade,
+  product_id text unique references products on delete cascade,
+  fitment jsonb not null,
+  check (num_nonnulls(offer_id, product_id) = 1)
+);
+
+-- La lista de piezas de cada auto.
+create table quote_requests (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references profiles on delete cascade,
+  vehicle_id uuid not null unique references vehicles on delete cascade,
+  updated_at timestamptz not null default now()
+);
+create table quote_items (
+  request_id uuid not null references quote_requests on delete cascade,
+  product_id text not null references products,
+  position smallint not null, quantity smallint not null check (quantity between 1 and 20),
+  note text not null default '', required boolean not null default true,
+  primary key (request_id, product_id)
+);
+
+-- Para cuando las tiendas respondan dentro de la plataforma. La app todavía no la usa.
+create table store_responses (
+  id uuid primary key default gen_random_uuid(),
+  request_id uuid not null references quote_requests on delete cascade, store_id text not null references stores,
+  status text not null default 'pending' check (status in ('pending', 'answered', 'declined')),
+  message text, responded_at timestamptz, unique (request_id, store_id)
+);
+
+create table orders (
+  id uuid primary key, user_id uuid not null default auth.uid() references profiles on delete cascade,
+  vehicle_id uuid references vehicles on delete set null, created_at date not null default current_date,
+  total integer not null check (total >= 0), savings integer not null check (savings >= 0),
+  delivery text not null check (delivery in ('retiro', 'casa', 'taller'))
+);
+create table order_items (
+  order_id uuid not null references orders on delete cascade, product_id text not null references products,
+  product_name text not null, store_id text not null references stores,
+  quantity smallint not null check (quantity > 0), unit_price integer not null check (unit_price >= 0), code text,
+  primary key (order_id, product_id)
+);
+
+create table reminders (
+  id text primary key, vehicle_id uuid not null references vehicles on delete cascade,
+  kind text not null check (kind in ('permiso', 'soap', 'revision', 'mantencion', 'aceite', 'neumaticos', 'bateria')),
+  enabled boolean not null default true, due_date date, every_km integer check (every_km > 0), last_km integer check (last_km >= 0),
+  unique (vehicle_id, kind)
+);
+
+create table preferences (
+  user_id uuid primary key default auth.uid() references profiles on delete cascade,
+  workshop text not null default 'Garage Roberto Espinoza', favorite_store_ids text[] not null default '{}',
+  part_kind text not null default 'indiferente' check (part_kind in ('original', 'alternativo', 'indiferente')),
+  max_budget integer check (max_budget > 0), delivery text not null default 'taller' check (delivery in ('retiro', 'casa', 'taller')),
+  max_stores smallint default 2 check (max_stores in (1, 2)), sounds boolean not null default false
+);
+
+-- Crea perfil y preferencias al registrarse.
+create function handle_new_user() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.profiles (id, email) values (new.id, coalesce(new.email, ''));
+  insert into public.preferences (user_id) values (new.id);
+  return new;
+end $$;
+create trigger on_auth_user_created after insert on auth.users for each row execute function handle_new_user();
+
+-- ───────── RLS ─────────
+alter table profiles enable row level security;
+alter table stores enable row level security;
+alter table vehicles enable row level security;
+alter table products enable row level security;
+alter table offers enable row level security;
+alter table product_compatibility enable row level security;
+alter table quote_requests enable row level security;
+alter table quote_items enable row level security;
+alter table store_responses enable row level security;
+alter table orders enable row level security;
+alter table order_items enable row level security;
+alter table reminders enable row level security;
+alter table preferences enable row level security;
+
+-- Lectura pública. Sin políticas de escritura: se administran con la service_role, fuera de la app.
+create policy "tiendas públicas" on stores for select using (true);
+create policy "productos públicos" on products for select using (true);
+
+-- Ofertas: todos leen las públicas; cada persona administra solo sus cotizaciones manuales.
+create policy "leer ofertas" on offers for select using (user_id is null or user_id = auth.uid());
+create policy "crear ofertas propias" on offers for insert with check (user_id = auth.uid());
+create policy "borrar ofertas propias" on offers for delete using (user_id = auth.uid());
+-- La subconsulta hereda la RLS de offers: solo se ve la compatibilidad de ofertas visibles.
+create policy "leer compatibilidad" on product_compatibility for select
+  using (product_id is not null or exists (select 1 from offers o where o.id = offer_id));
+create policy "crear compatibilidad propia" on product_compatibility for insert
+  with check (exists (select 1 from offers o where o.id = offer_id and o.user_id = auth.uid()));
+
+-- Datos personales: solo su dueño.
+create policy "perfil propio" on profiles for all using (id = auth.uid()) with check (id = auth.uid());
+create policy "preferencias propias" on preferences for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "autos propios" on vehicles for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "listas propias" on quote_requests for all using (user_id = auth.uid())
+  with check (user_id = auth.uid() and exists (select 1 from vehicles v where v.id = vehicle_id and v.user_id = auth.uid()));
+create policy "pedidos propios" on orders for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Tablas hijas: heredan el dueño de su tabla madre.
+create policy "piezas propias" on quote_items for all
+  using (exists (select 1 from quote_requests q where q.id = request_id and q.user_id = auth.uid()))
+  with check (exists (select 1 from quote_requests q where q.id = request_id and q.user_id = auth.uid()));
+create policy "respuestas propias" on store_responses for select
+  using (exists (select 1 from quote_requests q where q.id = request_id and q.user_id = auth.uid()));
+create policy "detalle propio" on order_items for all
+  using (exists (select 1 from orders o where o.id = order_id and o.user_id = auth.uid()))
+  with check (exists (select 1 from orders o where o.id = order_id and o.user_id = auth.uid()));
+create policy "recordatorios propios" on reminders for all
+  using (exists (select 1 from vehicles v where v.id = vehicle_id and v.user_id = auth.uid()))
+  with check (exists (select 1 from vehicles v where v.id = vehicle_id and v.user_id = auth.uid()));

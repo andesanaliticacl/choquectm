@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"choquectm","runtimeExecutable":"npm","runtimeArgs":["run","dev"],"port":3000},{"name":"choquectm-publicada","runtimeExecutable":"npm","runtimeArgs":["run","start","--","-p","3001"],"port":3001}]}
