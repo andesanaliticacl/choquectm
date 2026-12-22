@@ -109,33 +109,42 @@ function PartsTab({ params }: { params: StoreParams }) {
   );
 }
 
+/** Servicios que todavía no hace ningún partner: se dice tal cual y se invita a ofrecerlos. */
+const OPEN_SERVICES: { id: string; icon: IconName; name: string; includes: string; offer: string }[] = [
+  { id: "limpieza", icon: "limpieza", name: "Limpieza", includes: "Por fuera y por dentro", offer: "Ofrezco limpieza" },
+  { id: "grua", icon: "grua", name: "Grúa", includes: "Traslado a tu taller o a tu casa", offer: "Ofrezco grúa" },
+];
+
 function ServicesTab() {
   const { vehicle, stores } = useApp();
-  const [sent, setSent] = useState<string[]>([]);
+  const [sent, setSent] = useState(false);
   useEffect(() => { if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "center" }); }, []);
-  const car = vehicle ? ` Es un ${vehicleLine(vehicle)}.` : "";
-  const partner = stores.find((s) => s.kind === "taller");
-  const services: { id: string; icon: IconName; name: string; who: string; partner: boolean; phone?: string; includes: string; text: string }[] = [
-    { id: "taller", icon: "taller", name: "Taller", who: partner?.name ?? "Por confirmar", partner: true, phone: partner?.whatsapp, includes: "Revisión, instalación y mantención", text: `Hola, quiero agendar una hora en el taller.${car} ¿Qué días tienen disponibles?` },
-    { id: "limpieza", icon: "limpieza", name: "Limpieza", who: "Partner por confirmar", partner: false, includes: "Por fuera y por dentro", text: `Hola, quiero cotizar y agendar un lavado.${car}` },
-  ];
+  const workshop = stores.find((s) => s.kind === "taller");
+  const text = `Hola, quiero agendar una hora en el taller.${vehicle ? ` Es un ${vehicleLine(vehicle)}.` : ""} ¿Qué días tienen disponibles?`;
   return (
     <ul className="grid gap-4 md:grid-cols-3">
-      {services.map((s) => (
+      {workshop && (
+        <li id="taller"><Card className="flex h-full flex-col gap-3">
+          <div className="flex items-center gap-4"><PartnerLogo storeId={workshop.id} name="" className="size-20" /><div><h2 className="text-2xl">Taller</h2><p className="font-semibold text-muted">{workshop.name}</p></div></div>
+          <div><PartnerBadge /></div>
+          <p>Revisión, instalación y mantención</p>
+          <div aria-live="polite" className="empty:hidden">{sent && <Notice tone="sky"><p className="font-bold">Solicitud enviada por WhatsApp</p><p>Falta que te confirmen.</p></Notice>}</div>
+          <Button asChild className="mt-auto"><a href={whatsappUrl(text, workshop.whatsapp)} target="_blank" rel="noreferrer" onClick={() => setSent(true)}><MessageCircle aria-hidden />Cotizar por WhatsApp</a></Button>
+          {!workshop.whatsapp && <p className="text-muted">Número por confirmar: tú eliges el contacto.</p>}
+        </Card></li>
+      )}
+      {OPEN_SERVICES.map((s) => (
         <li key={s.id} id={s.id}><Card className="flex h-full flex-col gap-3">
-          <div className="flex items-center gap-4">{s.partner && partner ? <PartnerLogo storeId={partner.id} name="" className="size-20" /> : <Icon name={s.icon} className="size-16" />}<div><h2 className="text-2xl">{s.name}</h2><p className="font-semibold text-muted">{s.who}</p></div></div>
-          {s.partner && <div><PartnerBadge /></div>}
+          <div className="flex items-center gap-4"><Icon name={s.icon} className="size-16" /><div><h2 className="text-2xl">{s.name}</h2><p className="font-semibold text-muted">Próximamente</p></div></div>
           <p>{s.includes}</p>
-          <div aria-live="polite" className="empty:hidden">{sent.includes(s.id) && <Notice tone="sky"><p className="font-bold">Solicitud enviada por WhatsApp</p><p>Falta que te confirmen.</p></Notice>}</div>
-          <Button asChild className="mt-auto"><a href={whatsappUrl(s.text, s.phone)} target="_blank" rel="noreferrer" onClick={() => setSent((x) => [...x, s.id])}><MessageCircle aria-hidden />Cotizar por WhatsApp</a></Button>
-          {!s.phone && <p className="text-muted">Número por confirmar: tú eliges el contacto.</p>}
+          <p>Aún no tenemos un partner. ¿Lo haces tú?</p>
+          <Button asChild className="mt-auto"><Link href={`/sumate?tipo=servicio&servicio=${s.id}`}><Plus aria-hidden />{s.offer}</Link></Button>
+          {s.id === "grua" && <Button asChild variant="secondary"><Link href="/emergencia"><Siren aria-hidden />Quedé en pana</Link></Button>}
         </Card></li>
       ))}
-      <li><Card className="flex h-full flex-col gap-3">
-        <div className="flex items-center gap-4"><Icon name="grua" className="size-16" /><div><h2 className="text-2xl">Grúa</h2><p className="font-semibold text-muted">Partner por confirmar</p></div></div>
-        <p>Traslado a tu taller o a tu casa</p>
-        <Button asChild className="mt-auto"><Link href="/emergencia"><Siren aria-hidden />Quedé en pana</Link></Button>
-      </Card></li>
+      <li className="md:col-span-3"><Link href="/sumate?tipo=servicio" className="flex min-h-16 items-center justify-center gap-3 rounded-2xl border-[3px] border-dashed border-black p-3 text-center font-bold transition-colors duration-300 hover:bg-yellow/20">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full border-2 border-black bg-yellow"><Plus aria-hidden className="size-5" /></span>¿Ofreces otro servicio? Agrégalo
+      </Link></li>
     </ul>
   );
 }

@@ -16,8 +16,8 @@ const sendUrl = (r: PartnerRequest, text: string) => BY_WHATSAPP ? whatsappUrl(t
 /** Para quien no tiene una app de correo configurada. */
 const gmailUrl = (r: PartnerRequest, text: string) => `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT.email)}&su=${encodeURIComponent(subject(r))}&body=${encodeURIComponent(text)}`;
 
-export function PartnerForm({ kind }: { kind: PartnerKind }) {
-  const [data, setData] = useState<PartnerRequest>({ kind, business: "", person: "", phone: "", email: "", instagram: "", city: "", offer: "" });
+export function PartnerForm({ kind, offer = "" }: { kind: PartnerKind; offer?: string }) {
+  const [data, setData] = useState<PartnerRequest>({ kind, business: "", person: "", phone: "", email: "", instagram: "", city: "", offer });
   const [errors, setErrors] = useState<ReturnType<typeof validatePartnerRequest>>({});
   const [message, setMessage] = useState<string>();
   const field = (key: Exclude<keyof PartnerRequest, "kind">) => ({

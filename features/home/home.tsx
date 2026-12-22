@@ -20,10 +20,11 @@ import { cn } from "@/utils/cn";
 import { formatCLP } from "@/utils/money";
 import { formatPlate } from "@/utils/plate";
 
-const SERVICES: { icon: IconName; name: string; tone: string; href: string }[] = [
-  { icon: "taller", name: "Taller", tone: "bg-teal text-white", href: "/tienda?tab=servicios#taller" },
+/** `ready`: ya hay un partner que lo hace. */
+const SERVICES: { icon: IconName; name: string; tone: string; href: string; ready?: boolean }[] = [
+  { icon: "taller", name: "Taller", tone: "bg-teal text-white", href: "/tienda?tab=servicios#taller", ready: true },
   { icon: "limpieza", name: "Limpieza", tone: "bg-yellow", href: "/tienda?tab=servicios#limpieza" },
-  { icon: "grua", name: "Grúa", tone: "bg-red-text text-white", href: "/emergencia" },
+  { icon: "grua", name: "Grúa", tone: "bg-red-text text-white", href: "/tienda?tab=servicios#grua" },
 ];
 const tile = "enamel flex flex-col items-center justify-center gap-2 rounded-2xl px-1 py-4 text-center font-bold leading-tight transition-transform active:translate-y-1";
 const more = "flex min-h-12 items-center gap-1 font-bold";
@@ -69,7 +70,12 @@ export function Home() {
 
       <section>
         <SectionTitle>Servicios</SectionTitle>
-        <ul className="grid grid-cols-3 gap-3">{SERVICES.map((s) => <li key={s.name}><Link href={s.href} className={cn(tile, s.tone, "h-full")}><span className="grid size-18 place-items-center rounded-full border-[3px] border-black bg-surface text-black"><Icon name={s.icon} className="size-12" /></span>{s.name}</Link></li>)}</ul>
+        <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+          {SERVICES.map((s) => <li key={s.name}><Link href={s.href} className={cn(tile, s.tone, "h-full")}><span className="grid size-18 place-items-center rounded-full border-[3px] border-black bg-surface text-black"><Icon name={s.icon} className="size-12" /></span><span>{s.name}<span className="block font-medium">{s.ready ? "Disponible" : "Pronto"}</span></span></Link></li>)}
+          <li className="col-span-3 sm:col-span-1"><Link href="/sumate?tipo=servicio" className="flex h-full min-h-14 items-center justify-center gap-2 rounded-2xl border-[3px] border-dashed border-black p-2 text-center font-bold leading-tight transition-colors duration-300 hover:bg-yellow/20 sm:flex-col">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full border-2 border-black bg-yellow"><Plus aria-hidden className="size-5" /></span>Agregar mi servicio
+          </Link></li>
+        </ul>
       </section>
 
       {deal && (

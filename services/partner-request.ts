@@ -3,6 +3,8 @@ export const PARTNER_KINDS = [
   { value: "marca", label: "Tienda o marca" },
   { value: "colaboracion", label: "Colaboración" },
 ] as const;
+/** Para quien llega desde un servicio que falta: el formulario parte con eso escrito. */
+export const SERVICE_OFFERS: Record<string, string> = { limpieza: "Limpieza de autos", grua: "Servicio de grúa" };
 export type PartnerKind = (typeof PARTNER_KINDS)[number]["value"];
 export interface PartnerRequest { kind: PartnerKind; business: string; person: string; phone: string; email: string; instagram: string; city: string; offer: string }
 

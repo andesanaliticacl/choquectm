@@ -222,3 +222,22 @@ it("la demostración se llena, se vacía y al salir vuelven los datos propios", 
   await user.click(screen.getByRole("button", { name: "Salir" }));
   expect(await screen.findByText("autos 1, pedidos 0, piezas 0")).toBeInTheDocument();
 });
+
+it("los servicios sin partner no se cotizan: invitan a ofrecerlos", async () => {
+  const { unmount } = show(<StorePage params={{ tab: "servicios" }} />);
+  expect(await screen.findByRole("link", { name: "Ofrezco limpieza" })).toHaveAttribute("href", "/sumate?tipo=servicio&servicio=limpieza");
+  expect(screen.getByRole("link", { name: "Ofrezco grúa" })).toHaveAttribute("href", "/sumate?tipo=servicio&servicio=grua");
+  expect(screen.getAllByText("Próximamente")).toHaveLength(2);
+  expect(screen.getAllByRole("link", { name: "Cotizar por WhatsApp" })).toHaveLength(1);
+  expect(screen.getByText("Garage Roberto Espinoza")).toBeInTheDocument();
+  unmount();
+  show(<Home />);
+  expect(await screen.findByRole("link", { name: "Agregar mi servicio" })).toHaveAttribute("href", "/sumate?tipo=servicio");
+  expect(screen.getByRole("link", { name: /^Taller\s*Disponible$/ })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /^Grúa\s*Pronto$/ })).toBeInTheDocument();
+});
+
+it("el formulario parte con el servicio que falta", async () => {
+  show(<PartnerForm kind="servicio" offer="Servicio de grúa" />);
+  expect(await screen.findByLabelText("¿Qué ofreces?")).toHaveValue("Servicio de grúa");
+});
