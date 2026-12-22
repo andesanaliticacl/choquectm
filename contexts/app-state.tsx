@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { HistoryEntry, ListItem, Offer, Order, Part, Preferences, Reminder, Store, Vehicle } from "@/types";
-import { getRepositories, type Repositories } from "@/repositories";
+import { getRepositories, type Mode, type Repositories } from "@/repositories";
 import { optimize, type OptimizerResult } from "@/services/optimizer";
 import { defaultReminders } from "@/services/reminders";
 import { today } from "@/utils/dates";
@@ -48,6 +48,8 @@ type Status = { kind: "loading" } | { kind: "error"; retry: () => void } | { kin
 
 const Ctx = createContext<Status>({ kind: "loading" });
 const SaveErrorCtx = createContext(false);
+export type { Mode };
+const DemoCtx = createContext<{ mode: Mode; setMode: (m: Mode) => void }>({ mode: "real", setMode: () => {} });
 
 async function loadAll(repos: Repositories): Promise<Data> {
   const [vehicles, history, parts, stores, offers, lists, orders, reminders, preferences] = await Promise.all([
@@ -64,10 +66,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [saveError, setSaveError] = useState(false);
   const [enqueue] = useState(createSaveQueue);
   const [attempt, setAttempt] = useState(0);
+  const [mode, setModeState] = useState<Mode>("real");
 
   useEffect(() => {
     let alive = true;
-    getRepositories()
+    getRepositories(mode)
       .then(async (r) => {
         const loaded = await loadAll(r);
         if (!alive) return;
@@ -76,7 +79,19 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       })
       .catch(() => alive && setFailed(true));
     return () => { alive = false; };
-  }, [attempt]);
+  }, [attempt, mode]);
+
+  const demo = useMemo(() => ({
+    mode,
+    setMode(next: Mode) {
+      if (next === mode) return;
+      setRepos(null);
+      setData(null);
+      setFailed(false);
+      setSaveError(false);
+      setModeState(next);
+    },
+  }), [mode]);
 
   /** Actualiza la pantalla de inmediato y guarda en segundo plano. */
   const commit = useCallback((patch: (d: Data) => Partial<Data>, persist: (r: Repositories) => Promise<unknown>, key?: string) => {
@@ -174,10 +189,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     return { kind: "loading" };
   }, [state, failed]);
 
-  return <Ctx.Provider value={status}><SaveErrorCtx.Provider value={saveError}>{children}</SaveErrorCtx.Provider></Ctx.Provider>;
+  return <DemoCtx.Provider value={demo}><Ctx.Provider value={status}><SaveErrorCtx.Provider value={saveError}>{children}</SaveErrorCtx.Provider></Ctx.Provider></DemoCtx.Provider>;
 }
 
 export const useAppStatus = () => useContext(Ctx);
+export const useDemo = () => useContext(DemoCtx);
 export const useSaveError = () => useContext(SaveErrorCtx);
 
 /** Solo dentro de <AppShell>, que espera a que los datos estén listos. */

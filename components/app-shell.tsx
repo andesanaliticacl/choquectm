@@ -9,6 +9,7 @@ import { Isotipo, Wordmark } from "./brand/logo";
 import { CarArt, Mascot } from "./brand/art";
 import { Button } from "./ui/button";
 import { EmptyState } from "./empty-state";
+import { DemoBar } from "@/features/demo";
 
 const NAV = [
   { href: "/", label: "Inicio", icon: House, also: "/tienda" },
@@ -89,6 +90,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         <main id="contenido" tabIndex={-1} className={cn("mx-auto max-w-5xl px-4 pt-6 outline-none lg:px-8 lg:pb-16", emergency ? "pb-28" : "pb-44")}>
+          <DemoBar />
           {saveError && <p role="alert" className="mb-4 rounded-xl border-2 border-red bg-red/5 p-3 font-bold">Ups, quedamos en pana nosotros. No pudimos guardar el último cambio. Intenta de nuevo.</p>}
           {status.kind === "ready" ? children
             : status.kind === "error" ? (

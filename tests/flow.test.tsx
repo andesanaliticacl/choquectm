@@ -6,6 +6,7 @@ import { AppStateProvider, useApp } from "@/contexts/app-state";
 import { BuyStep } from "@/features/cart/buy-step";
 import { ListStep } from "@/features/cart/list-step";
 import { CompareStep } from "@/features/comparator/compare-step";
+import { DemoPage } from "@/features/demo";
 import { ChannelCard } from "@/features/home/channel-card";
 import { Home } from "@/features/home/home";
 import { PriceRow } from "@/features/home/price-row";
@@ -146,11 +147,11 @@ it("una marca sin precios muestra piezas para pedir, no una página vacía", asy
 it("el inicio muestra las marcas y los partners, sin 'A pedido'", async () => {
   show(<Home />);
   expect(await screen.findByRole("link", { name: "Nissan" })).toHaveAttribute("href", "/tienda?marca=Nissan");
-  expect(screen.getByRole("link", { name: /Partner.*Repuestos Coroca.*Ver tienda/ })).toHaveAttribute("href", "/tienda?tienda=coroca");
+  expect(screen.getByRole("link", { name: /Repuestos Coroca.*Ver tienda/ })).toHaveAttribute("href", "/tienda?tienda=coroca");
   expect(screen.getByRole("link", { name: /Garage Roberto Espinoza.*Agendar/ })).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: /Comauto.*Ver precios/ })).toBeInTheDocument();
-  // Sin cotizaciones no hay enlace a una lista vacía
-  expect(screen.queryByRole("link", { name: /Adriazola/ })).not.toBeInTheDocument();
+  const partners = screen.getByRole("heading", { name: "Nuestros partners" }).closest("section")!;
+  expect(within(partners).getAllByRole("link")).toHaveLength(3); // dos partners e "Incluir colaboración"
+  expect(within(partners).queryByText(/Comauto|Bolomey|Adriazola/)).not.toBeInTheDocument();
   expect(screen.queryByText("A pedido")).not.toBeInTheDocument();
 });
 
@@ -203,4 +204,21 @@ it("el cuadro de WhatsApp solo invita al canal cuando existe el enlace", () => {
   expect(screen.queryByRole("link", { name: "Unirme al canal" })).not.toBeInTheDocument();
   rerender(<ChannelCard url="https://whatsapp.com/channel/prueba" />);
   expect(screen.getByRole("link", { name: "Unirme al canal" })).toHaveAttribute("href", "https://whatsapp.com/channel/prueba");
+});
+
+it("la demostración se llena, se vacía y al salir vuelven los datos propios", async () => {
+  const user = userEvent.setup();
+  function Mine() { const { vehicles, orders, items } = useApp(); return <p>{`autos ${vehicles.length}, pedidos ${orders.length}, piezas ${items.length}`}</p>; }
+  show(<><Mine /><DemoPage /></>);
+  expect(await screen.findByText("autos 1, pedidos 0, piezas 0")).toBeInTheDocument();
+  expect(screen.queryByText(/^: /)).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Abrir llena" }));
+  expect(push).toHaveBeenLastCalledWith("/");
+  expect(await screen.findByText("autos 2, pedidos 1, piezas 7")).toBeInTheDocument();
+  expect(screen.getByText(": datos de ejemplo")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Ver vacía" }));
+  expect(await screen.findByText("autos 0, pedidos 0, piezas 0")).toBeInTheDocument();
+  expect(screen.getByText(": página vacía")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Salir" }));
+  expect(await screen.findByText("autos 1, pedidos 0, piezas 0")).toBeInTheDocument();
 });

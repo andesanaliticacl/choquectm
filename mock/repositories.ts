@@ -1,15 +1,18 @@
 import type { Repositories } from "@/repositories/types";
-import type { ListItem, Offer, Order } from "@/types";
+import type { ListItem, Offer } from "@/types";
+import type { PersonalData } from "./demo";
 import { seedHistory, seedLists, seedOffers, seedParts, seedPreferences, seedReminders, seedStores, seedVehicles } from "./seed";
 
+const seedPerson = (): PersonalData => ({ vehicles: seedVehicles, lists: seedLists, orders: [], reminders: seedReminders(), preferences: seedPreferences, history: seedHistory });
+
 /** En memoria: cada recarga vuelve al seed. */
-export function createMockRepositories(): Repositories {
-  const vehicles = new Map(seedVehicles.map((v) => [v.id, v]));
+export function createMockRepositories(person = seedPerson()): Repositories {
+  const vehicles = new Map(person.vehicles.map((v) => [v.id, v]));
   const offers = new Map<string, Offer>(seedOffers.map((o) => [o.id, o]));
-  const reminders = new Map(seedReminders().map((r) => [r.id, r]));
-  const lists: Record<string, ListItem[]> = { ...seedLists };
-  const orders: Order[] = [];
-  let preferences = seedPreferences;
+  const reminders = new Map(person.reminders.map((r) => [r.id, r]));
+  const lists: Record<string, ListItem[]> = { ...person.lists };
+  const orders = [...person.orders];
+  let preferences = person.preferences;
 
   return {
     vehicles: {
@@ -20,7 +23,7 @@ export function createMockRepositories(): Repositories {
         delete lists[id];
         for (const r of reminders.values()) if (r.vehicleId === id) reminders.delete(r.id);
       },
-      history: async () => seedHistory,
+      history: async () => person.history,
     },
     products: { listParts: async () => seedParts },
     stores: { list: async () => seedStores },

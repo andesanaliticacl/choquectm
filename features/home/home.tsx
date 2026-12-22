@@ -13,8 +13,8 @@ import { bestSaving, buildCatalog } from "@/features/store/catalog";
 import { BrandCarousel } from "./brand-carousel";
 import { CategoryGrid } from "./category-grid";
 import { ChannelCard } from "./channel-card";
+import { PartnerCards } from "./partner-cards";
 import { PriceRow } from "./price-row";
-import { StoreCards } from "./store-cards";
 import { SearchBar } from "@/features/store/search-bar";
 import { cn } from "@/utils/cn";
 import { formatCLP } from "@/utils/money";
@@ -91,7 +91,7 @@ export function Home() {
         </section>
       )}
 
-      <StoreCards stores={stores} offers={offers} />
+      <PartnerCards stores={stores} />
 
       <ChannelCard />
 

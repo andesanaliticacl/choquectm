@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { Icon } from "@/components/brand/art";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -69,6 +70,7 @@ export function Profile() {
             onConfirm={() => { setErase("working"); eraseMyData().catch(() => setErase("failed")); }} />
         </section>
       )}
+      <Link href="/demo" className="flex min-h-12 items-center justify-self-start text-muted">Modo demostración</Link>
     </div>
   );
 }
