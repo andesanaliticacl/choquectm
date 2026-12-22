@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { seedOffers, seedParts, seedStores } from "@/mock/seed";
 
@@ -24,4 +25,6 @@ it("supabase/seed.sql está al día con el seed", async () => {
     ]),
   ].join("\n");
   await expect(text).toMatchFileSnapshot("../supabase/seed.sql");
+  const schema = readFileSync("supabase/schema.sql", "utf8").replaceAll("\r\n", "\n");
+  await expect(`-- Generado con \`npm run seed:sql\`. Pégalo completo en el SQL Editor de un proyecto nuevo de Supabase.\nbegin;\n\n${schema}\n${text}\ncommit;\n`).toMatchFileSnapshot("../supabase/setup.sql");
 });

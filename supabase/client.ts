@@ -1,8 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { SUPABASE_KEY, SUPABASE_URL } from "@/config/data";
 
-export function getSupabase() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) throw new Error("Faltan NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY");
-  return createClient(url, key);
-}
+let client: SupabaseClient | undefined;
+/** Una sola instancia: dos clientes pelearían por la misma sesión. */
+export const getSupabase = () => (client ??= createClient(SUPABASE_URL, SUPABASE_KEY));

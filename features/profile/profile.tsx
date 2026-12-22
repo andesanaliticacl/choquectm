@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Icon } from "@/components/brand/art";
+import { ConfirmDialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card, SectionTitle } from "@/components/ui/bits";
 import { Input, Segmented, Select, Switch } from "@/components/ui/form";
@@ -12,9 +13,10 @@ import { today } from "@/utils/dates";
 import { formatCLP, parseCLP } from "@/utils/money";
 
 export function Profile() {
-  const { preferences, savePreferences, stores, orders, vehicleReminders, vehicle } = useApp();
+  const { preferences, savePreferences, stores, orders, vehicleReminders, vehicle, eraseMyData } = useApp();
   const [draft, setDraft] = useState(preferences);
   const [saved, setSaved] = useState(false);
+  const [erase, setErase] = useState<"ask" | "working" | "failed">();
   const set = (patch: Partial<Preferences>) => { setDraft((d) => ({ ...d, ...patch })); setSaved(false); };
   const text = (key: "name" | "comuna" | "phone" | "email" | "workshop") => ({ value: draft[key], onChange: (e: { target: { value: string } }) => set({ [key]: e.target.value }) });
   const list = badges(orders, vehicleReminders, vehicle, today());
@@ -55,6 +57,18 @@ export function Profile() {
           </Card></section>
         <div className="flex flex-wrap items-center gap-4"><Button type="submit" size="lg">Guardar cambios</Button><p role="status" className="font-bold text-green-text">{saved && "Cambios guardados"}</p></div>
       </form>
+      {eraseMyData && (
+        <section><SectionTitle>Tu privacidad</SectionTitle>
+          <Card className="grid gap-3">
+            <p>Tu auto, tu carro y tu perfil quedan guardados para este navegador, sin cuenta ni clave. Si borras los datos del navegador, los pierdes.</p>
+            <div><Button variant="secondary" disabled={erase === "working"} onClick={() => setErase("ask")}>{erase === "working" ? "Borrando…" : "Borrar mis datos"}</Button></div>
+            {erase === "failed" && <p role="alert" className="font-bold text-red-text">No pudimos borrarlos. Intenta de nuevo.</p>}
+          </Card>
+          <ConfirmDialog open={erase === "ask"} onOpenChange={(open) => { if (!open) setErase((e) => (e === "ask" ? undefined : e)); }} title="¿Borrar todos tus datos?"
+            description="Se eliminan tus autos, tu carro, tus pedidos y tu perfil. No se puede deshacer." confirmLabel="Borrar todo"
+            onConfirm={() => { setErase("working"); eraseMyData().catch(() => setErase("failed")); }} />
+        </section>
+      )}
     </div>
   );
 }

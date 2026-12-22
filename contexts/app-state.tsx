@@ -6,6 +6,7 @@ import { optimize, type OptimizerResult } from "@/services/optimizer";
 import { defaultReminders } from "@/services/reminders";
 import { today } from "@/utils/dates";
 import { normalizePlate } from "@/utils/plate";
+import { createSaveQueue } from "@/utils/save-queue";
 
 interface Data {
   vehicles: Vehicle[];
@@ -39,6 +40,8 @@ export interface AppState extends Data {
   createOrder(delivery: Order["delivery"]): string | null;
   saveReminder(r: Reminder): void;
   savePreferences(p: Preferences): void;
+  /** Borra todo lo guardado de esta persona. No existe si los datos viven en memoria. */
+  eraseMyData?: () => Promise<void>;
 }
 
 type Status = { kind: "loading" } | { kind: "error"; retry: () => void } | { kind: "ready"; state: AppState };
@@ -59,6 +62,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<Data | null>(null);
   const [failed, setFailed] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  const [enqueue] = useState(createSaveQueue);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -75,11 +79,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   }, [attempt]);
 
   /** Actualiza la pantalla de inmediato y guarda en segundo plano. */
-  const commit = useCallback((patch: (d: Data) => Partial<Data>, persist: (r: Repositories) => Promise<unknown>) => {
+  const commit = useCallback((patch: (d: Data) => Partial<Data>, persist: (r: Repositories) => Promise<unknown>, key?: string) => {
     setData((d) => (d ? { ...d, ...patch(d) } : d));
-    if (repos) persist(repos).then(() => setSaveError(false), () => setSaveError(true));
-  }, [repos]);
+    if (repos) enqueue(() => persist(repos), key).then(() => setSaveError(false), () => setSaveError(true));
+  }, [repos, enqueue]);
 
+  const account = repos?.account;
   const state = useMemo<AppState | null>(() => {
     if (!data) return null;
     const vehicle = data.vehicles.find((v) => v.id === data.activeId);
@@ -90,7 +95,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
     const setItems = (next: ListItem[]) => {
       if (!vehicle) return;
-      commit((d) => ({ lists: { ...d.lists, [vehicle.id]: next } }), (r) => r.quotes.saveList(vehicle.id, next));
+      commit((d) => ({ lists: { ...d.lists, [vehicle.id]: next } }), (r) => r.quotes.saveList(vehicle.id, next), `lista-${vehicle.id}`);
     };
 
     return {
@@ -157,10 +162,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         );
         return order.id;
       },
-      saveReminder: (rem) => commit((d) => ({ reminders: d.reminders.map((x) => (x.id === rem.id ? rem : x)) }), (r) => r.reminders.save([rem])),
-      savePreferences: (p) => commit(() => ({ preferences: p }), (r) => r.preferences.save(p)),
+      saveReminder: (rem) => commit((d) => ({ reminders: d.reminders.map((x) => (x.id === rem.id ? rem : x)) }), (r) => r.reminders.save([rem]), rem.id),
+      savePreferences: (p) => commit(() => ({ preferences: p }), (r) => r.preferences.save(p), "preferencias"),
+      eraseMyData: account && (async () => { await enqueue(() => account.erase()); setData(null); setAttempt((a) => a + 1); }),
     };
-  }, [data, commit]);
+  }, [data, commit, account, enqueue]);
 
   const status = useMemo<Status>(() => {
     if (state) return { kind: "ready", state };

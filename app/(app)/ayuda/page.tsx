@@ -4,6 +4,7 @@ import { FullLogo } from "@/components/brand/logo";
 import { PartnerLogo } from "@/components/brand/partner-logo";
 import { Card, PartnerBadge } from "@/components/ui/bits";
 import { CRASH_CHECKLIST, KEY_DATES } from "@/features/emergency/content";
+import { HAS_DATABASE } from "@/config/data";
 import { ContactCard } from "@/features/partners/contact-card";
 import { seedStores } from "@/mock/seed";
 
@@ -49,6 +50,12 @@ export default function HelpPage() {
         <Question title="¿Quiénes son los partners?">
           <ul className="grid gap-3">{seedStores.filter((s) => s.isPartner).map((s) => <li key={s.id} className="flex items-center gap-3 font-bold"><PartnerLogo storeId={s.id} name="" className="size-20 shrink-0" /><span className="grid gap-1">{s.name}<span><PartnerBadge /></span></span></li>)}</ul>
         </Question>
+        {HAS_DATABASE && (
+          <Question title="¿Qué datos míos guardan?">
+            <p>Solo lo que escribes: tu auto, tu carro, tus recordatorios y tu perfil. Los usamos para mostrarte lo que le sirve a tu auto, y no los ve otro usuario.</p>
+            <p className="mt-2">Puedes borrarlos cuando quieras en tu perfil.</p>
+          </Question>
+        )}
         <Question title="¿Puedo devolver una pieza?"><p>Política de devolución: por definir.</p></Question>
       </div>
       <ContactCard />

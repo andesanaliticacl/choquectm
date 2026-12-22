@@ -29,4 +29,6 @@ export interface Repositories {
   orders: OrderRepository;
   reminders: ReminderRepository;
   preferences: PreferencesRepository;
+  /** Solo cuando los datos quedan guardados: borra todo lo de esta persona. */
+  account?: { erase(): Promise<void> };
 }

@@ -22,7 +22,7 @@ export function OrderDone({ id }: { id: string }) {
   const reduced = useReducedMotion();
   const [share, setShare] = useState<keyof typeof SHARE>("cancelled");
   const order = orders.find((o) => o.id === id);
-  if (!order) return <EmptyState title="No encontramos este pedido."><p>Es una demostración: los pedidos se borran al recargar la página.</p><Button asChild><Link href="/compras">Ir a Mis compras</Link></Button></EmptyState>;
+  if (!order) return <EmptyState title="No encontramos este pedido."><p>Puede que lo hayas hecho en otro dispositivo.</p><Button asChild><Link href="/compras">Ir a Mis compras</Link></Button></EmptyState>;
 
   const vehicle = vehicles.find((v) => v.id === order.vehicleId);
   const storeName = (sid: string) => stores.find((s) => s.id === sid)?.name ?? "";

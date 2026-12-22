@@ -1,10 +1,11 @@
--- ChoqueCTM · esquema para Supabase (Postgres). Aún sin activar ni probado contra un proyecto real.
+-- ChoqueCTM · esquema para Supabase (Postgres). Los permisos se prueban en tests/database.test.ts.
 -- Montos en CLP enteros. RLS: cada persona ve solo lo suyo; tiendas y productos son de lectura pública.
 
 create table profiles (
   id uuid primary key references auth.users on delete cascade,
   name text not null default '', comuna text not null default '', phone text not null default '', email text not null default '',
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  check (greatest(length(name), length(comuna), length(phone), length(email)) <= 200)
 );
 
 create table stores (
@@ -24,7 +25,8 @@ create table vehicles (
   color text not null check (color ~ '^#[0-9A-Fa-f]{6}$'), nickname text,
   mileage_km integer check (mileage_km >= 0), workshop text not null,
   created_at timestamptz not null default now(),
-  unique (user_id, plate)
+  unique (user_id, plate),
+  check (greatest(length(make), length(model), length(version), length(phase), length(engine), length(nickname), length(workshop)) <= 100)
 );
 
 create table products (
@@ -42,7 +44,7 @@ create table offers (
   price integer not null check (price > 0), price_includes_vat boolean not null,
   code text, kind text check (kind in ('original', 'alternativo')),
   validity_days smallint check (validity_days > 0), valid_until date, stock integer check (stock >= 0),
-  is_demo boolean not null default false, created_at timestamptz not null default now()
+  is_demo boolean not null default false, check (length(code) <= 100), created_at timestamptz not null default now()
 );
 create index offers_product_idx on offers (product_id);
 create index offers_user_idx on offers (user_id);
@@ -52,7 +54,7 @@ create table product_compatibility (
   id uuid primary key default gen_random_uuid(),
   offer_id text unique references offers on delete cascade,
   product_id text unique references products on delete cascade,
-  fitment jsonb not null,
+  fitment jsonb not null check (length(fitment::text) <= 2000),
   check (num_nonnulls(offer_id, product_id) = 1)
 );
 
@@ -67,7 +69,7 @@ create table quote_items (
   request_id uuid not null references quote_requests on delete cascade,
   product_id text not null references products,
   position smallint not null, quantity smallint not null check (quantity between 1 and 20),
-  note text not null default '', required boolean not null default true,
+  note text not null default '' check (length(note) <= 300), required boolean not null default true,
   primary key (request_id, product_id)
 );
 
@@ -101,7 +103,7 @@ create table reminders (
 
 create table preferences (
   user_id uuid primary key default auth.uid() references profiles on delete cascade,
-  workshop text not null default 'Garage Roberto Espinoza', favorite_store_ids text[] not null default '{}',
+  workshop text not null default 'Garage Roberto Espinoza' check (length(workshop) <= 100), favorite_store_ids text[] not null default '{}',
   part_kind text not null default 'indiferente' check (part_kind in ('original', 'alternativo', 'indiferente')),
   max_budget integer check (max_budget > 0), delivery text not null default 'taller' check (delivery in ('retiro', 'casa', 'taller')),
   max_stores smallint default 2 check (max_stores in (1, 2)), sounds boolean not null default false
@@ -115,6 +117,25 @@ begin
   return new;
 end $$;
 create trigger on_auth_user_created after insert on auth.users for each row execute function handle_new_user();
+
+revoke execute on function handle_new_user() from public, anon, authenticated;
+
+-- Borra a quien la llama; el resto de sus datos cae en cascada.
+create function delete_my_data() returns void language sql security definer set search_path = '' as $$
+  delete from auth.users where id = auth.uid();
+$$;
+revoke execute on function delete_my_data() from public, anon;
+grant execute on function delete_my_data() to authenticated;
+
+-- ───────── Permisos ─────────
+-- Explícitos, sin depender de los que traiga el proyecto. RLS filtra después las filas.
+revoke all on all tables in schema public from anon, authenticated;
+grant select on stores, products, offers, product_compatibility to anon, authenticated;
+grant insert, delete on offers to authenticated;
+grant insert on product_compatibility to authenticated;
+grant select on store_responses to authenticated;
+grant select, update on profiles to authenticated;
+grant select, insert, update, delete on vehicles, quote_requests, quote_items, orders, order_items, reminders, preferences to authenticated;
 
 -- ───────── RLS ─────────
 alter table profiles enable row level security;
@@ -136,32 +157,32 @@ create policy "tiendas públicas" on stores for select using (true);
 create policy "productos públicos" on products for select using (true);
 
 -- Ofertas: todos leen las públicas; cada persona administra solo sus cotizaciones manuales.
-create policy "leer ofertas" on offers for select using (user_id is null or user_id = auth.uid());
-create policy "crear ofertas propias" on offers for insert with check (user_id = auth.uid());
-create policy "borrar ofertas propias" on offers for delete using (user_id = auth.uid());
+create policy "leer ofertas" on offers for select using (user_id is null or user_id = (select auth.uid()));
+create policy "crear ofertas propias" on offers for insert with check (user_id = (select auth.uid()));
+create policy "borrar ofertas propias" on offers for delete using (user_id = (select auth.uid()));
 -- La subconsulta hereda la RLS de offers: solo se ve la compatibilidad de ofertas visibles.
 create policy "leer compatibilidad" on product_compatibility for select
   using (product_id is not null or exists (select 1 from offers o where o.id = offer_id));
 create policy "crear compatibilidad propia" on product_compatibility for insert
-  with check (exists (select 1 from offers o where o.id = offer_id and o.user_id = auth.uid()));
+  with check (exists (select 1 from offers o where o.id = offer_id and o.user_id = (select auth.uid())));
 
 -- Datos personales: solo su dueño.
-create policy "perfil propio" on profiles for all using (id = auth.uid()) with check (id = auth.uid());
-create policy "preferencias propias" on preferences for all using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "autos propios" on vehicles for all using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "listas propias" on quote_requests for all using (user_id = auth.uid())
-  with check (user_id = auth.uid() and exists (select 1 from vehicles v where v.id = vehicle_id and v.user_id = auth.uid()));
-create policy "pedidos propios" on orders for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "perfil propio" on profiles for all using (id = (select auth.uid())) with check (id = (select auth.uid()));
+create policy "preferencias propias" on preferences for all using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy "autos propios" on vehicles for all using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy "listas propias" on quote_requests for all using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()) and exists (select 1 from vehicles v where v.id = vehicle_id and v.user_id = (select auth.uid())));
+create policy "pedidos propios" on orders for all using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
 -- Tablas hijas: heredan el dueño de su tabla madre.
 create policy "piezas propias" on quote_items for all
-  using (exists (select 1 from quote_requests q where q.id = request_id and q.user_id = auth.uid()))
-  with check (exists (select 1 from quote_requests q where q.id = request_id and q.user_id = auth.uid()));
+  using (exists (select 1 from quote_requests q where q.id = request_id and q.user_id = (select auth.uid())))
+  with check (exists (select 1 from quote_requests q where q.id = request_id and q.user_id = (select auth.uid())));
 create policy "respuestas propias" on store_responses for select
-  using (exists (select 1 from quote_requests q where q.id = request_id and q.user_id = auth.uid()));
+  using (exists (select 1 from quote_requests q where q.id = request_id and q.user_id = (select auth.uid())));
 create policy "detalle propio" on order_items for all
-  using (exists (select 1 from orders o where o.id = order_id and o.user_id = auth.uid()))
-  with check (exists (select 1 from orders o where o.id = order_id and o.user_id = auth.uid()));
+  using (exists (select 1 from orders o where o.id = order_id and o.user_id = (select auth.uid())))
+  with check (exists (select 1 from orders o where o.id = order_id and o.user_id = (select auth.uid())));
 create policy "recordatorios propios" on reminders for all
-  using (exists (select 1 from vehicles v where v.id = vehicle_id and v.user_id = auth.uid()))
-  with check (exists (select 1 from vehicles v where v.id = vehicle_id and v.user_id = auth.uid()));
+  using (exists (select 1 from vehicles v where v.id = vehicle_id and v.user_id = (select auth.uid())))
+  with check (exists (select 1 from vehicles v where v.id = vehicle_id and v.user_id = (select auth.uid())));

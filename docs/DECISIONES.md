@@ -22,3 +22,5 @@
 20. **Estilo garage antiguo en vez de 8 bits.** Pedido del dueño: reemplaza la sección 2 del brief. Fondo crema, rojo y petróleo junto al amarillo del logo, títulos en Alfa Slab One, detalles en Yellowtail, ilustraciones propias en `components/brand/art.tsx` y medidor análogo para la salud del auto.
 21. **Sumar un negocio** (`/sumate`): el formulario arma un mensaje y abre el correo (o WhatsApp, si se llena el número). No guarda datos en la página. Los datos de contacto van en `config/contact.ts`; lo vacío no se muestra.
 22. **Versión publicada sin auto de ejemplo.** En `next build` los visitantes parten sin auto ni nombre; el Symbol del fundador solo aparece en desarrollo y tests.
+23. **Guardado sin registro.** Al guardar algo por primera vez se crea un usuario anónimo de Supabase. Su sesión queda en el `localStorage` del navegador: única excepción a la regla del brief, porque sin ella no se puede reconocer a la persona al volver. No se comparte entre dispositivos.
+24. **Borrar mis datos** en el perfil elimina al usuario y todo lo suyo en cascada.
