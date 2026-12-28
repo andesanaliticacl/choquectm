@@ -31,6 +31,8 @@ export default function Inicio() {
         ) : <button className="btn-dark" onClick={() => setCreator("nuevo")}>Crear mi auto 🎮</button>}
       </section>
 
+      <Link href="/emergencia" className="flex items-center gap-3 rounded-2xl border-2 border-alerta-600 bg-alerta-50 p-3 font-extrabold text-alerta-600"><span className="text-2xl" aria-hidden="true">🚨</span><span className="flex-1">¿Chocaste? Qué hacer ahora<span className="block text-xs font-bold text-petroleo-600">Pasos, teléfonos de emergencia y grúa.</span></span>›</Link>
+
       <nav aria-label="Categorías" className="flex flex-wrap justify-center gap-2">
         {[["Carrocería", "🚗"], ["Luces", "💡"], ["Enfriamiento", "🌡️"], ["Dirección", "⚙️"], ["Mecánica", "🔧"]].map(([zona, icono]) => (
           <button type="button" key={zona} className="rounded-full bg-white px-4 py-2 text-xs font-extrabold shadow-suave" onClick={() => ir({ zona })}><span aria-hidden="true">{icono}</span> {zona}</button>

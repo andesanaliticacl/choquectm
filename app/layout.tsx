@@ -6,7 +6,7 @@ import Shell from "@/components/Shell";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
-export const metadata: Metadata = { title: "ChoqueCTM", description: "Para cuando quedas en pana, un pana." };
+export const metadata: Metadata = { title: "ChoqueCTM", description: "Repuestos para tu auto al mejor precio: compara tiendas, mira si le sirve a tu auto y pide servicios." };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

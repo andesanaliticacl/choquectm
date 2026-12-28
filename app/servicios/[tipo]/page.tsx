@@ -75,7 +75,7 @@ function Formulario({ tipo }: { tipo: string }) {
       )}
       {previas.length > 0 && <p className="mt-3 text-xs text-petroleo-600">Ya preparaste {previas.length} solicitud(es); la última el {fecha(previas[0].fecha)}.</p>}
       <div className="card mt-4"><p className="font-extrabold">¿Tienes grúa, lavado o haces repartos?</p><p className="text-sm">Súmate como proveedor.</p>
-        <a className="btn-soft mt-2" target="_blank" rel="noreferrer" href={waLink(`Hola, quiero ofrecer mi servicio de ${s.nombre} en ChoqueCTM.`)}>Quiero ofrecer mi servicio</a></div>
+        <Link className="btn-soft mt-2" href={`/sumate?tipo=servicio&ofrece=${encodeURIComponent(s.nombre)}`}>Quiero ofrecer mi servicio</Link></div>
       <Link href="/" className="mt-3 inline-block text-sm font-bold underline">Volver al inicio</Link>
     </div>
   );

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Car, Cog, Fan, Heart, Lightbulb, Plus, Thermometer, Wrench } from "lucide-react";
 import SearchInput from "@/components/SearchInput";
 import Select from "@/components/Select";
-import { COLABORADORES } from "@/config";
+import { TIENDAS } from "@/config";
 import { useApp } from "@/contexts/AppContext";
 import { CompatBadge, DemoTag, Empty, Header } from "@/components/ui";
 import { Trend } from "@/components/PriceHistory";
@@ -124,7 +124,7 @@ export default function Buscar() {
       </div>
 
       {!results.length && (() => {
-        const c = COLABORADORES.find((x) => x.id === applied.f.tienda);
+        const c = TIENDAS.find((x) => x.id === applied.f.tienda);
         if (!c || offers.some((o) => o.storeId === c.id)) return <Empty text="Esta todavía no aparece. ¡Sigamos buscando!" />;
         return (
           <div className="card text-center">
@@ -160,7 +160,7 @@ export default function Buscar() {
                           : <><CompatBadge estado={compat.estado} />{compat.estado !== "verde" && <p className="text-xs">{compat.motivo}</p>}</>}
                         {(() => { const d = bajada(history, p.id, o.storeId); return d && <p className="w-max rounded-full bg-green-100 px-2 text-xs font-extrabold text-green-800">↓ {d.pct}% · antes {clp(d.antes)}</p>; })()}
                         <div><Trend partId={p.id} storeId={o.storeId} /></div>
-                        {(() => { const c = COLABORADORES.find((x) => x.id === o.storeId); return c && <a className="text-xs font-extrabold underline" target="_blank" rel="noreferrer" href={`https://wa.me/${c.ventas[0].replace(/\D/g, "")}?text=${encodeURIComponent(`Hola ${c.nombre}, me interesa: ${p.nombre}. ¿Lo tienen?`)}`}>{o.agotado ? "Preguntar cuándo llega" : "Pedir por WhatsApp"}</a>; })()}
+                        {(() => { const c = TIENDAS.find((x) => x.id === o.storeId); return c && <a className="text-xs font-extrabold underline" target="_blank" rel="noreferrer" href={`https://wa.me/${c.ventas[0].replace(/\D/g, "")}?text=${encodeURIComponent(`Hola ${c.nombre}, me interesa: ${p.nombre}. ¿Lo tienen?`)}`}>{o.agotado ? "Preguntar cuándo llega" : "Pedir por WhatsApp"}</a>; })()}
                       </li>
                     );
                   })}

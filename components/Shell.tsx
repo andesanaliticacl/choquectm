@@ -52,7 +52,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           <nav aria-label="Repuestos" className="mb-3 flex flex-wrap gap-1">
             {repuestos.map(([href, label]) => <Link key={href} href={href} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold ${path === href ? "bg-petroleo-800 text-white" : "bg-white"}`}>{label}</Link>)}
           </nav>
-        )}{path !== "/" && path !== "/garage" && !path.startsWith("/servicios") && <VehicleBar />}{children}<Ad key={path} slot={path.length} /></> : <div className="flex flex-col items-center gap-3 py-24"><Mascot size={120} className="animate-bounce" /><p className="font-bold">Llamando a las tiendas… (ojalá no estén almorzando).</p></div>}
+        )}{path !== "/" && path !== "/garage" && path !== "/sumate" && !path.startsWith("/servicios") && <VehicleBar />}{children}<Ad key={path} slot={path.length} /></> : <div className="flex flex-col items-center gap-3 py-24"><Mascot size={120} className="animate-bounce" /><p className="font-bold">Llamando a las tiendas… (ojalá no estén almorzando).</p></div>}
       </main>
       <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-petroleo-100 bg-white lg:hidden">
         {nav.map(([href, label, Icon]) => (

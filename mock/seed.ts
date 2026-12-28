@@ -1,4 +1,4 @@
-import { COLABORADORES } from "@/config";
+import { TIENDAS } from "@/config";
 import { FECHA_PRECIOS_COROCA, PRECIOS_COROCA } from "@/data/precios-coroca";
 import { normalizar } from "@/utils/format";
 import type { CatalogPart, ListItem, Offer, Preferences, PricePoint, QuoteRequest, Store, Vehicle } from "@/types";
@@ -13,7 +13,7 @@ export const stores: Store[] = [
   { id: "adriazola", nombre: "Adriazola", direccion: "Av. 10 de Julio 391, Santiago Centro", telefono: "+56 2 2350 3350", horario: "Por confirmar" },
 ];
 
-COLABORADORES.forEach((c) => stores.push({ id: c.id, nombre: c.nombre, direccion: c.direccion, telefono: c.ventas[0], whatsapp: c.ventas[0], horario: c.horario }));
+TIENDAS.forEach((c) => stores.push({ id: c.id, nombre: c.nombre, direccion: c.direccion, telefono: c.ventas[0], whatsapp: c.ventas[0], horario: c.horario }));
 
 const P = (id: string, nombre: string, zona: CatalogPart["zona"], size: CatalogPart["size"], aliases = ""): CatalogPart => ({ id, nombre, zona, size, aliases });
 export const catalog: CatalogPart[] = [

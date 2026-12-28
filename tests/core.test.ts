@@ -4,6 +4,7 @@ import { categoria, nivel } from "@/services/pilot";
 import { marchaBlanca } from "@/services/marcha";
 import { carrocerias, tipoValido } from "@/services/autos";
 import { bajada } from "@/services/ofertas";
+import { mensajeSumate, validarSumate } from "@/services/sumate";
 import { parseList } from "@/services/parseList";
 import { forecast } from "@/services/priceForecast";
 import { evaluateCompat, grossPrice } from "@/services/compat";
@@ -123,5 +124,16 @@ describe("bajadas de precio", () => {
     expect(bajada([p(100, "2026-02-01"), p(80, "2026-03-01")], "a", "s")).toEqual({ monto: 20, pct: 20, antes: 100 });
     expect(bajada([p(80, "2026-02-01"), p(100, "2026-03-01")], "a", "s")).toBeNull();
     expect(bajada([p(80, "2026-02-01")], "a", "s")).toBeNull();
+  });
+});
+
+describe("formulario Súmate", () => {
+  const base = { tipo: "tienda" as const, negocio: "Repuestos X", nombre: "Ana", telefono: "9 1234 5678", correo: "", instagram: "https://instagram.com/repx", comuna: "", ofrece: "Repuestos" };
+  it("valida lo obligatorio y arma el mensaje sin campos vacíos", () => {
+    expect(validarSumate(base)).toEqual({});
+    expect(Object.keys(validarSumate({ ...base, negocio: " ", telefono: "12" }))).toEqual(["negocio", "telefono"]);
+    const m = mensajeSumate(base);
+    expect(m).toContain("Instagram: https://instagram.com/repx");
+    expect(m).not.toContain("Correo:");
   });
 });
