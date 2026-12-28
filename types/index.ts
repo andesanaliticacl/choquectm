@@ -1,153 +1,37 @@
-export type Side = "izquierdo" | "derecho";
-export type PartSize = "pequena" | "mediana" | "voluminosa" | "necesita-auto";
-export type PartKind = "original" | "alternativo";
-export type CompatStatus = "COMPATIBLE" | "VERIFY" | "INCOMPATIBLE";
-export type DeliveryMode = "retiro" | "casa" | "taller";
-export type MaxStores = 1 | 2 | null;
-
-export type CategoryId =
-  | "carroceria" | "luces" | "enfriamiento" | "frenos"
-  | "suspension" | "direccion" | "motor" | "filtros";
+export type Zone = "Carrocería" | "Luces" | "Enfriamiento" | "Dirección" | "Mecánica" | "Otros";
+export type Size = "Pequeña" | "Mediana" | "Voluminosa" | "Necesita auto";
+export type Compat = "verde" | "amarillo" | "rojo";
+export type PartKind = "original" | "alternativo" | "desconocido";
 
 export interface Vehicle {
-  id: string;
-  plate: string;
-  make: string;
-  model: string;
-  year: number;
-  version?: string;
-  phase?: string;
-  engine?: string;
-  vin?: string;
-  color: string;
-  nickname?: string;
-  mileageKm?: number;
-  workshop: string;
+  id: string; marca: string; modelo: string; anio: number; version: string;
+  fase: string; motor: string; patente: string; vin: string;
+  tipo: "Sedán" | "Hatchback" | "SUV" | "Camioneta" | "Furgón";
+  /** Foto subida por el usuario (solo en memoria) */
+  foto?: string;
+  color?: string;
 }
-
-export interface Store {
-  id: string;
-  name: string;
-  kind: "partner" | "taller" | "tienda";
-  isPartner: boolean;
-  address?: string;
-  phone?: string;
-  /** Solo dígitos con código de país, listo para wa.me */
-  whatsapp?: string;
-  hours?: string;
-  /** CLP. Ausente = "Por cotizar" */
-  shippingCost?: number;
-}
-
-/** Una pieza genérica del catálogo. No implica compatibilidad: eso lo define cada oferta. */
-export interface Part {
-  id: string;
-  name: string;
-  zone: string;
-  category: CategoryId;
-  size: PartSize;
-  side?: Side;
-  keywords?: string[];
-  defaultNote?: string;
-  optional?: boolean;
-  /** Para piezas sin ofertas pero con aplicación conocida. */
-  fitment?: Fitment;
-}
-
-/**
- * A qué autos sirve una oferta.
- * - `years`, `phases`, `engines`: aplicación conocida. Fuera de ella, no calza.
- * - `quotedFor*`: la tienda solo confirmó esos valores. Fuera de ellos hay que verificar.
- * - "ANY": el dato no influye en esta pieza.
- * - Ausente: no se sabe, y por lo tanto hay que verificar.
- */
-export interface Fitment {
-  make?: string;
-  model?: string;
-  years?: { from: number; to: number } | "ANY";
-  quotedForYears?: number[];
-  phases?: string[] | "ANY";
-  engines?: string[] | "ANY";
-  quotedForEngines?: string[];
-  side?: Side;
-  /** La tienda confirmó por teléfono que sirve para este auto puntual. */
-  confirmedVehicleId?: string;
-}
-
-export interface Offer {
-  id: string;
-  partId: string;
-  storeId: string;
-  price: number;
-  priceIncludesVat: boolean;
-  code?: string;
-  kind?: PartKind;
-  fitment: Fitment;
-  validityDays?: number;
-  validUntil?: string;
-  stock?: number;
-  isDemo?: boolean;
-  isManual?: boolean;
-}
-
+export interface CatalogPart { id: string; nombre: string; zona: Zone; size: Size; aliases?: string }
 export interface ListItem {
-  partId: string;
-  quantity: number;
-  note: string;
-  required: boolean;
+  id: string; vehicleId: string; partId: string; nombre: string; zona: Zone; size: Size;
+  cantidad: number; lado: "" | "Izquierdo" | "Derecho"; nota: string; opcional: boolean; incluida: boolean;
 }
-
-export interface OrderLine {
-  partId: string;
-  partName: string;
-  storeId: string;
-  quantity: number;
-  unitPrice: number;
-  code?: string;
+export interface Store { id: string; nombre: string; direccion: string; telefono: string; whatsapp?: string; horario: string }
+export interface Offer {
+  storeId: string; partId: string; price: number; priceIncludesVat: boolean; code: string; kind: PartKind;
+  /** Vehículo para el que la tienda cotizó */
+  quotedFor: { marca: string; modelo: string; anio: number; fase: string; motor: string };
+  note?: string; quotedAt: string; validUntil?: string; origin: "demo" | "manual" | "colaborador";
+  agotado?: boolean;
+  /** Para qué autos publica la tienda el producto */
+  fits?: { marca: string; modelos: string[]; desde?: number; hasta?: number };
 }
-
-export interface Order {
-  id: string;
-  vehicleId: string;
-  createdAt: string;
-  lines: OrderLine[];
-  total: number;
-  savings: number;
-  delivery: DeliveryMode;
-}
-
-export type ReminderKind =
-  | "permiso" | "soap" | "revision" | "mantencion" | "aceite" | "neumaticos" | "bateria";
-
-export interface Reminder {
-  id: string;
-  vehicleId: string;
-  kind: ReminderKind;
-  enabled: boolean;
-  /** YYYY-MM-DD, para recordatorios por fecha */
-  dueDate?: string;
-  /** Para recordatorios por kilometraje */
-  everyKm?: number;
-  lastKm?: number;
-}
-
+export interface PricePoint { partId: string; storeId: string; date: string; price: number; origin: "demo" | "manual" | "colaborador" }
+export interface QuoteRequest { id: string; storeId: string; requestedAt: string; respondedAt?: string }
 export interface Preferences {
-  name: string;
-  comuna: string;
-  phone: string;
-  email: string;
-  workshop: string;
-  favoriteStoreIds: string[];
-  partKind: PartKind | "indiferente";
-  maxBudget?: number;
-  delivery: DeliveryMode;
-  maxStores: MaxStores;
-  sounds: boolean;
-}
-
-export interface HistoryEntry {
-  id: string;
-  vehicleId: string;
-  title: string;
-  detail: string;
+  nombre: string; comuna: string; telefono: string; correo: string; favoritas: string[]; taller: string;
+  tipo: "original" | "alternativo" | "indiferente"; presupuesto: number | null;
+  entrega: "Retirar" | "Solicitar despacho" | "Enviar al taller"; maxTiendas: number | null; notificaciones: boolean;
+  inscrito?: boolean;
+  alias?: string; casco?: { color: string; emblema: string };
 }

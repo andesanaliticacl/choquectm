@@ -1,11 +1,5 @@
 "use client";
-import { EmptyState } from "@/components/empty-state";
-import { Button } from "@/components/ui/button";
-
-export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
-  return (
-    <main className="px-4 py-16">
-      <EmptyState title="Ups, quedamos en pana nosotros."><Button onClick={reset}>Intentar de nuevo</Button></EmptyState>
-    </main>
-  );
+import Mascot from "@/components/Mascot";
+export default function ErrorPage({ reset }: { reset: () => void }) {
+  return <div className="card flex flex-col items-center gap-3 py-10"><Mascot size={120} /><p className="font-bold">Ups, quedamos en pana nosotros. Intenta de nuevo.</p><button className="btn-primary" onClick={reset}>Reintentar</button></div>;
 }

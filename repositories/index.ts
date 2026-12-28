@@ -1,17 +1,30 @@
-import { HAS_DATABASE } from "@/config/data";
-import type { Repositories } from "./types";
+import type { ListItem, Offer, Preferences, PricePoint, QuoteRequest, Store, Vehicle } from "@/types";
+import * as seed from "@/mock/seed";
 
-export type { Repositories } from "./types";
+/** Interfaces async para poder cambiar a Supabase sin tocar la UI. */
+export interface Repository<T> { list(): Promise<T[]>; saveAll(items: T[]): Promise<void> }
+export type VehicleRepository = Repository<Vehicle>;
+export type PartRepository = Repository<ListItem>;
+export type StoreRepository = Repository<Store>;
+export interface QuoteRepository { offers: Repository<Offer>; requests: Repository<QuoteRequest> }
+export type PriceHistoryRepository = Repository<PricePoint>;
+export interface PreferencesRepository { get(): Promise<Preferences>; save(p: Preferences): Promise<void> }
 
-/** "llena" y "vacia" son para mostrar la página: viven en memoria y nunca tocan los datos guardados. */
-export type Mode = "real" | "llena" | "vacia";
+function memory<T>(initial: T[]): Repository<T> {
+  let data = initial;
+  return { list: async () => data, saveAll: async (items) => { data = items; } };
+}
 
-/** El import dinámico evita cargar el cliente de Supabase en modo mock. */
-export async function getRepositories(mode: Mode = "real"): Promise<Repositories> {
-  if (mode !== "real") {
-    const [{ createMockRepositories }, { demoPerson, emptyPerson }] = await Promise.all([import("@/mock/repositories"), import("@/mock/demo")]);
-    return createMockRepositories(mode === "llena" ? demoPerson() : emptyPerson());
-  }
-  if (HAS_DATABASE) return (await import("@/supabase/repositories")).createSupabaseRepositories();
-  return (await import("@/mock/repositories")).createMockRepositories();
+export function createRepositories() {
+  if ((process.env.NEXT_PUBLIC_DATA_SOURCE ?? "mock") !== "mock") throw new Error("Solo existe la fuente de datos mock.");
+  const offers = seed.seedOffers();
+  let prefs = seed.preferences;
+  return {
+    vehicles: memory(seed.vehicles) as VehicleRepository,
+    parts: memory(seed.templates["Choque frontal"].map((id) => seed.listItem("symbol", id))) as PartRepository,
+    stores: memory(seed.stores) as StoreRepository,
+    quotes: { offers: memory(offers), requests: memory(seed.seedRequests()) } as QuoteRepository,
+    history: memory(seed.seedHistory(offers)) as PriceHistoryRepository,
+    preferences: { get: async () => prefs, save: async (p) => { prefs = p; } } as PreferencesRepository,
+  };
 }

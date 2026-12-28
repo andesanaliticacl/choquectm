@@ -1,45 +1,28 @@
 {
-  "name": "choquectm",
-  "version": "0.1.0",
+  "name": "quedeenpana",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "brand": "node scripts/extract-logo.mjs && node scripts/build-brand.mjs && node scripts/build-share-image.mjs",
-    "seed:sql": "vitest run tests/seed-sql.test.ts -u"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@radix-ui/react-dialog": "^1.3.6",
-    "@radix-ui/react-slot": "^1.5.4",
-    "@radix-ui/react-switch": "^1.4.6",
-    "@supabase/supabase-js": "^2.121.0",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
     "framer-motion": "^15.0.3",
-    "lucide-react": "^1.95.0",
-    "next": "^16.5.3",
+    "lucide-react": "^1.92.0",
+    "next": "^15.5.31",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwind-merge": "^3.7.3"
+    "recharts": "^3.11.3"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.4",
-    "@tailwindcss/postcss": "^4.3.5",
-    "@testing-library/jest-dom": "^8.0.0",
-    "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "^14.6.15",
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.4.0",
-    "eslint": "^9.39.5",
-    "eslint-config-next": "^16.5.3",
-    "jsdom": "^29.1.1",
-    "tailwindcss": "^4.3.5",
+    "autoprefixer": "^10.7.1",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^3.4.19",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }
