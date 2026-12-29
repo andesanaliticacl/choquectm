@@ -21,7 +21,7 @@ export function createRepositories() {
   let prefs = seed.preferences;
   return {
     vehicles: memory(seed.vehicles) as VehicleRepository,
-    parts: memory(seed.templates["Choque frontal"].map((id) => seed.listItem("symbol", id))) as PartRepository,
+    parts: memory<ListItem>([]) as PartRepository,
     stores: memory(seed.stores) as StoreRepository,
     quotes: { offers: memory(offers), requests: memory(seed.seedRequests()) } as QuoteRepository,
     history: memory(seed.seedHistory(offers)) as PriceHistoryRepository,

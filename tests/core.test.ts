@@ -8,7 +8,11 @@ import { mensajeSumate, validarSumate } from "@/services/sumate";
 import { parseList } from "@/services/parseList";
 import { forecast } from "@/services/priceForecast";
 import { evaluateCompat, grossPrice } from "@/services/compat";
-import { listItem, seedHistory, seedOffers, templates, vehicles } from "@/mock/seed";
+import { listItem, seedHistory, seedOffers, templates, vehicles as iniciales } from "@/mock/seed";
+import { sinAutoDeEjemplo, type Saved } from "@/services/storage";
+import type { Vehicle } from "@/types";
+
+const vehicles: Vehicle[] = [{ id: "symbol", marca: "Renault", modelo: "Symbol", anio: 2018, version: "Zen 1.6", fase: "Fase II", motor: "K7M", patente: "BB-CD 32", vin: "", tipo: "Sedán" }];
 
 const offers = seedOffers();
 const run = (skip: string[] = [], max: number | null = null) => {
@@ -135,5 +139,20 @@ describe("formulario Súmate", () => {
     const m = mensajeSumate(base);
     expect(m).toContain("Instagram: https://instagram.com/repx");
     expect(m).not.toContain("Correo:");
+  });
+});
+
+describe("auto de ejemplo", () => {
+  const guardado = (v: Vehicle[]) => ({ vehicles: v, items: [listItem("symbol", "capo"), listItem("v1", "capo")] }) as unknown as Saved;
+  const propio = { ...vehicles[0], id: "v1", color: "#dc2626" };
+  it("nadie parte con un auto cargado", () => expect(iniciales).toEqual([]));
+  it("se borra de los navegadores que lo tenían, sin tocar los autos propios", () => {
+    const s = sinAutoDeEjemplo(guardado([vehicles[0], propio]));
+    expect(s.vehicles).toEqual([propio]);
+    expect(s.items.map((i) => i.vehicleId)).toEqual(["v1"]);
+  });
+  it("si la persona lo personalizó, se conserva", () => {
+    const s = guardado([{ ...vehicles[0], color: "#dc2626" }]);
+    expect(sinAutoDeEjemplo(s)).toBe(s);
   });
 });

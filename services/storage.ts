@@ -11,10 +11,16 @@ export interface Saved {
 }
 const KEY = "quedeenpana:v1";
 
+/** Las versiones anteriores guardaban un auto de ejemplo en cada navegador. Si nadie lo personalizó (no tiene color), se borra con su lista. */
+export function sinAutoDeEjemplo(s: Saved): Saved {
+  if (!s.vehicles.some((v) => v.id === "symbol" && !v.color)) return s;
+  return { ...s, vehicles: s.vehicles.filter((v) => v.id !== "symbol"), items: s.items.filter((i) => i.vehicleId !== "symbol") };
+}
+
 export function load(): Saved | null {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    return s && Array.isArray(s.vehicles) && Array.isArray(s.items) ? (s as Saved) : null;
+    return s && Array.isArray(s.vehicles) && Array.isArray(s.items) ? sinAutoDeEjemplo(s as Saved) : null;
   } catch { return null; }
 }
 export function save(data: Saved): boolean {

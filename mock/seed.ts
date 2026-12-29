@@ -3,9 +3,8 @@ import { FECHA_PRECIOS_COROCA, PRECIOS_COROCA } from "@/data/precios-coroca";
 import { normalizar } from "@/utils/format";
 import type { CatalogPart, ListItem, Offer, Preferences, PricePoint, QuoteRequest, Store, Vehicle } from "@/types";
 
-export const vehicles: Vehicle[] = [
-  { id: "symbol", marca: "Renault", modelo: "Symbol", anio: 2018, version: "Zen 1.6", fase: "Fase II", motor: "K7M", patente: "HY-FL 32", vin: "", tipo: "Sedán" },
-];
+/** Cada persona parte con el garage vacío. No pongas aquí autos reales: este código es público. */
+export const vehicles: Vehicle[] = [];
 
 export const stores: Store[] = [
   { id: "comauto", nombre: "Comauto", direccion: "Av. 10 de Julio 370, Santiago Centro", telefono: "+56 2 2510 4040", horario: "Por confirmar" },

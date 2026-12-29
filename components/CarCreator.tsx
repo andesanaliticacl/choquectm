@@ -69,7 +69,7 @@ function Game({ initial, close }: { initial: Vehicle | "nuevo"; close: () => voi
     if (s === 1 && !v.modelo.trim()) return "Elige o escribe el modelo.";
     if (s === 2 && (!Number.isInteger(v.anio) || v.anio < 1950 || v.anio > nowYear() + 1)) return "Ese año no es válido.";
     if (s === 6) {
-      if (!PLATE.test(v.patente.trim())) return "Escribe la patente, por ejemplo HY-FL 32.";
+      if (!PLATE.test(v.patente.trim())) return "Escribe la patente, por ejemplo BB-CD 32.";
       return vinError(v.vin) ?? "";
     }
     return "";

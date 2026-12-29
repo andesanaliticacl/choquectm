@@ -17,7 +17,7 @@ interface Data {
 function useStore() {
   const [repos] = useState(createRepositories);
   const [data, setData] = useState<Data | null>(null);
-  const [activeId, setActiveId] = useState("symbol");
+  const [activeId, setActiveId] = useState("");
   const [maxTiendas, setMax] = useState<number | null>(null);
   const [toast, setToast] = useState("");
   const [recientes, setRecientes] = useState<storage.Recent[]>([]);
