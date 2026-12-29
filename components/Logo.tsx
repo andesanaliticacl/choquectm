@@ -1,10 +1,10 @@
 import Mascot from "./Mascot";
 
-export default function Logo({ size = 40 }: { size?: number }) {
+export default function Logo({ size = 48 }: { size?: number }) {
   return (
-    <>
+    <span className="flex items-center gap-2 text-white">
       <Mascot size={size} />
-      <span className="text-xl font-black italic tracking-tight">Choque<span className="ml-0.5 -skew-x-6 rounded-md bg-ambar-400 px-1.5 text-neutral-900">CTM</span></span>
-    </>
+      <span className="font-titular text-[28px] uppercase leading-none tracking-tight sm:text-[34px]">Choque<span className="text-ambar-400">CTM</span></span>
+    </span>
   );
 }

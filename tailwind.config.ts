@@ -5,15 +5,16 @@ export default {
   content: ["./app/**/*.tsx", "./components/**/*.tsx"],
   theme: { extend: {
     colors: {
-      // Los valores viven en globals.css para poder cambiar de estilo.
+      // Los valores viven en globals.css para poder cambiar entre oscuro y claro.
+      fondo: v("fondo"), carta: v("carta"), barra: v("barra"), panel: v("panel"),
       ambar: { 50: v("ambar-50"), 100: v("ambar-100"), 300: v("ambar-300"), 400: v("ambar-400"), 500: v("ambar-500"), 700: v("ambar-700") },
       petroleo: { 50: v("tinta-50"), 100: v("tinta-100"), 600: v("tinta-600"), 800: v("tinta-800"), 900: v("tinta-900") },
-      side: { DEFAULT: v("side"), fg: v("side-fg") },
-      panel: v("panel"),
-      ahorro: { 50: "#e9f8ef", 600: "#157a42" },
-      alerta: { 50: "#fdefee", 600: "#c2413b" },
+      ahorro: { 50: v("ahorro-50"), 600: v("ahorro-600") },
+      alerta: { 50: v("alerta-50"), 600: v("alerta-600") },
     },
-    fontFamily: { sans: ["var(--font-jakarta)", "system-ui", "sans-serif"] },
-    boxShadow: { suave: "0 6px 24px -8px rgba(11,46,56,.14)" },
+    fontFamily: { sans: ["var(--font-texto)", "system-ui", "sans-serif"], titular: ["var(--font-titular)", "Impact", "sans-serif"] },
+    // Nada bajo 16 px: se lee bien en el celular.
+    fontSize: { xs: ["1rem", "1.35rem"], sm: ["1rem", "1.45rem"] },
+    fontWeight: { extrabold: "700", black: "700" },
   } },
 } satisfies Config;

@@ -75,7 +75,7 @@ export default function Cotizaciones() {
       {shown.map(({ s, own, req, vigencia, estado }) => (
         <section key={s.id} className="card mb-3">
           <button className="w-full text-left" aria-expanded={open === s.id} onClick={() => setOpen(open === s.id ? "" : s.id)}>
-            <p className="font-extrabold">{s.nombre} <span className="text-xs text-petroleo-600">· {estado.slice(0, -1)}</span></p>
+            <p className="font-bold">{s.nombre} <span className="text-xs text-petroleo-600">· {estado.slice(0, -1)}</span></p>
             <p className="text-xs text-petroleo-600">Solicitada: {req ? fecha(req.requestedAt) : "—"} · Respuesta: {req?.respondedAt ? fecha(req.respondedAt) : own.some((o) => o.origin === "colaborador") ? "Lista publicada" : own.length ? "Ingresada a mano" : "Sin respuesta"} · Vigencia: {vigencia ? fecha(vigencia) : "Por confirmar"}</p>
           </button>
           {open === s.id && (
@@ -89,12 +89,12 @@ export default function Cotizaciones() {
       ))}
 
       <form onSubmit={addToDraft} className="card mt-5" noValidate>
-        <h2 className="mb-2 font-extrabold">Agregar cotización manual</h2>
+        <h2 className="mb-2 font-bold">Agregar cotización manual</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <Select label="Tienda" value={form.storeId} options={stores.map((s): [string, string] => [s.id, s.nombre])} onChange={(storeId) => set({ storeId })} />
           <label><span className="label">Vigencia de la cotización (días)</span><input className="input" type="number" min={1} value={form.dias} onChange={(e) => set({ dias: e.target.value })} /></label>
         </div>
-        <div className="mt-3 grid gap-3 rounded-xl bg-petroleo-50 p-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-3 grid gap-3 rounded bg-petroleo-50 p-3 sm:grid-cols-2 lg:grid-cols-5">
           <Select label="Pieza" value={form.partId} options={catalog.map((c): [string, string] => [c.id, c.nombre])} onChange={(partId) => set({ partId })} onCreate={(name) => set({ partId: ensurePart(name) })} />
           <label><span className="label">Precio</span><input className="input" type="number" min={1} value={form.price} onChange={(e) => set({ price: e.target.value })} /></label>
           <Select label="El precio es" value={form.iva ? "iva" : "neto"} options={[["iva", "Con IVA incluido"], ["neto", "Neto (se suma 19%)"]]} onChange={(v) => set({ iva: v === "iva" })} />

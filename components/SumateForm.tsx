@@ -57,7 +57,7 @@ export default function SumateForm({ tipo, ofrece = "" }: { tipo: TipoSumate; of
         <p className="text-xs text-petroleo-600">Se abre {POR_WHATSAPP ? "WhatsApp" : "tu correo"} con tus datos escritos. Tú lo envías. Esta página no guarda tus datos.</p>
         <div aria-live="polite">
           {listo && (
-            <div className="space-y-2 rounded-xl bg-ambar-100 p-3 text-sm">
+            <div className="space-y-2 rounded bg-ambar-100 p-3 text-sm">
               <p><b>Falta un paso:</b> presiona enviar en {POR_WHATSAPP ? "WhatsApp" : "tu correo"}. ¿No se abrió nada?</p>
               <div className="flex flex-wrap gap-2">
                 <a className="btn-soft" href={gmail(d, listo)} target="_blank" rel="noreferrer"><Mail size={16} />Abrir en Gmail</a>

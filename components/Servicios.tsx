@@ -1,23 +1,31 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { SERVICIOS } from "@/services/servicios";
 
-/** Botón "Servicios" con menú desplegable. */
+/** Menú "Servicios" de la barra de categorías. */
 export default function Servicios() {
   const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
   const path = usePathname();
   useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) return;
+    const fuera = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", fuera); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", fuera); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  const item = "flex min-h-12 items-center rounded px-3 hover:bg-petroleo-50";
   return (
-    <div className="fixed right-3 top-3 z-30">
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="inline-flex items-center gap-1 rounded-full bg-ambar-400 px-3 py-1.5 text-xs font-extrabold text-neutral-900 shadow-suave">Servicios<ChevronDown size={14} /></button>
+    <div ref={ref} className="relative">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex h-12 items-center gap-1 px-3 hover:text-ambar-400">Servicios<ChevronDown size={18} /></button>
       {open && (
-        <div className="absolute right-0 mt-1 w-60 rounded-2xl border border-petroleo-100 bg-white p-1 text-petroleo-900 shadow-lg">
-          <Link href="/emergencia" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-alerta-600 hover:bg-alerta-50"><span aria-hidden="true">🚨</span>¿Chocaste? Qué hacer</Link>
-          {SERVICIOS.map((s) => <Link key={s.id} href={`/servicios/${s.id}`} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold hover:bg-petroleo-50"><span aria-hidden="true">{s.icono}</span>{s.nombre}</Link>)}
-          <Link href="/sumate" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl border-t border-petroleo-100 px-3 py-2.5 text-sm font-bold hover:bg-petroleo-50"><span aria-hidden="true">➕</span>Suma tu negocio</Link>
+        <div className="absolute right-0 z-40 w-64 rounded-lg border border-petroleo-100 bg-carta p-1 text-petroleo-900 shadow-xl">
+          {SERVICIOS.map((s) => <Link key={s.id} href={`/servicios/${s.id}`} className={item}>{s.nombre}</Link>)}
+          <Link href="/sumate" className={`${item} mt-1 border-t border-petroleo-100`}>Suma tu negocio</Link>
         </div>
       )}
     </div>

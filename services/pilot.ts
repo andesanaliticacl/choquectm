@@ -3,11 +3,11 @@ const PREMIUM = ["audi", "bmw", "mercedes", "mercedes-benz", "volvo", "lexus", "
 
 /** Categoría referencial por marca y año. No es una tasación. */
 export function categoria(v: Vehicle, now = new Date().getFullYear()) {
-  if (v.anio <= now - 30) return { nombre: "Clásico", icono: "🏛️" };
-  if (PREMIUM.includes(v.marca.trim().toLowerCase())) return { nombre: "Gama alta", icono: "💎" };
-  if (now - v.anio <= 5) return { nombre: "Gama nueva", icono: "✨" };
-  if (now - v.anio <= 12) return { nombre: "Gama vigente", icono: "🔧" };
-  return { nombre: "Con historia", icono: "🛣️" };
+  if (v.anio <= now - 30) return { nombre: "Clásico" };
+  if (PREMIUM.includes(v.marca.trim().toLowerCase())) return { nombre: "Gama alta" };
+  if (now - v.anio <= 5) return { nombre: "Gama nueva" };
+  if (now - v.anio <= 12) return { nombre: "Gama vigente" };
+  return { nombre: "Con historia" };
 }
 
 export interface Actividad { autos: Vehicle[]; piezas: number; cotizaciones: number; servicios: number; casco: boolean }

@@ -40,7 +40,7 @@ export default function Select({ value, options, onChange, label, ariaLabel, cla
         <span className="truncate">{current || "—"}</span><ChevronDown size={15} className="shrink-0 opacity-60" />
       </button>
       {open && (
-        <div className="absolute left-0 z-30 mt-1 w-full min-w-48 rounded-xl border border-petroleo-100 bg-white p-1 text-petroleo-900 shadow-lg">
+        <div className="absolute left-0 z-30 mt-1 w-full min-w-48 rounded border border-petroleo-100 bg-carta p-1 text-petroleo-900 shadow-lg">
           <input autoFocus className="input mb-1" placeholder="Buscar…" aria-label="Buscar en la lista" value={q}
             onChange={(e) => { setQ(e.target.value); setIndex(0); }}
             onKeyDown={(e) => {
@@ -55,7 +55,7 @@ export default function Select({ value, options, onChange, label, ariaLabel, cla
                 <button type="button" onClick={() => pick(v)} className={`w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-petroleo-50 ${i === index ? "bg-petroleo-50" : ""} ${v === value ? "font-bold" : ""}`}>{l}</button>
               </li>
             ))}
-            {!shown.length && !canCreate && <li className="px-3 py-2 text-sm text-slate-500">Sin resultados.</li>}
+            {!shown.length && !canCreate && <li className="px-3 py-2 text-sm text-petroleo-600">Sin resultados.</li>}
           </ul>
           {canCreate && <button type="button" onClick={create} className="w-full rounded-lg px-3 py-2 text-left text-sm font-bold hover:bg-ambar-100">+ Agregar “{q.trim()}”</button>}
         </div>

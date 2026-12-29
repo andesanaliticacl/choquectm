@@ -32,8 +32,8 @@ export default function Compra() {
   };
 
   return (
-    <section id="compra" className="card scroll-mt-28">
-      <h2 className="mb-2 text-lg font-extrabold">Mi compra</h2>
+    <section id="compra" className="card scroll-mt-40">
+      <h2 className="mb-2 text-lg font-bold">Mi compra</h2>
       {result.best.storeIds.map((id) => {
         const s = stores.find((x) => x.id === id)!;
         const lines = result.best.lines.filter((l) => l.storeId === id);
@@ -45,13 +45,13 @@ export default function Compra() {
           </details>
         );
       })}
-      <div className="flex items-baseline justify-between border-t-2 border-petroleo-900 py-2"><b>Total</b><b className="text-2xl font-extrabold">{clp(result.best.total)}</b></div>
+      <div className="flex items-baseline justify-between border-t-2 border-petroleo-900 py-2"><b>Total</b><b className="text-2xl font-bold">{clp(result.best.total)}</b></div>
       <p className="text-xs text-petroleo-600">Ahorro: {clp(result.ahorro)}</p>
       {prefs.presupuesto !== null && result.best.total > prefs.presupuesto && <p className="text-sm font-bold text-alerta-600">Supera tu presupuesto de {clp(prefs.presupuesto)}.</p>}
-      {result.porVerificar.length > 0 && <p className="mt-1 text-xs">⚠️ Por verificar: {names(result.porVerificar.map((l) => l.partId))}</p>}
+      {result.porVerificar.length > 0 && <p className="mt-1 text-xs">Por verificar: {names(result.porVerificar.map((l) => l.partId))}</p>}
       {result.pendientes.length > 0 && <p className="text-xs">Pendientes de cotizar: {names(result.pendientes)}</p>}
       {result.best.uncovered.length > 0 && <p className="text-xs">Fuera por el límite de tiendas: {names(result.best.uncovered)}</p>}
-      {result.best.lines.some((l) => item(l.partId).size === "Necesita auto") && <p className="mt-2 rounded-xl bg-ambar-100 p-2 text-xs font-bold">Esta no cabe en la micro, panita. Pide despacho o un Uber XL.</p>}
+      {result.best.lines.some((l) => item(l.partId).size === "Necesita auto") && <p className="mt-2 rounded bg-ambar-100 p-2 text-xs font-bold">Hay una pieza grande: conviene pedir despacho.</p>}
       <Select className="mt-3" label="¿Cómo la recibes?" value={entrega} options={["Retirar", "Solicitar despacho", "Enviar al taller"]} onChange={setEntrega} />
       {entrega !== "Retirar" && <p className="mt-1 text-sm">Costo de despacho: <b>Por cotizar</b>{entrega === "Enviar al taller" && ` · Taller: ${prefs.taller || "agrégalo en Mi Garage → Mi perfil"}`}</p>}
       <div className="mt-3 flex flex-wrap gap-2">

@@ -2,36 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Estilo Limpio (por defecto): blanco, gris y un solo amarillo. */
+/* Oscuro (por defecto) y claro. Los nombres "tinta" son: 50 fondo suave, 100 borde, 600 texto secundario, 800 botón, 900 texto. */
 :root {
-  --ambar-50: 255 251 235; --ambar-100: 254 243 199; --ambar-300: 253 211 77; --ambar-400: 255 199 18; --ambar-500: 234 172 0; --ambar-700: 133 90 0;
-  --tinta-50: 241 245 249; --tinta-100: 226 232 240; --tinta-600: 71 85 105; --tinta-800: 30 41 59; --tinta-900: 15 23 42;
-  --side: 255 255 255; --side-fg: 30 41 59; --panel: 30 41 59;
+  color-scheme: dark;
+  --fondo: 26 26 26; --carta: 44 42 42; --barra: 51 49 49; --panel: 44 42 42;
+  --ambar-50: 52 44 20; --ambar-100: 70 57 16; --ambar-300: 253 211 77; --ambar-400: 255 199 18; --ambar-500: 255 199 18; --ambar-700: 255 213 79;
+  --tinta-50: 60 57 57; --tinta-100: 84 80 80; --tinta-600: 201 196 196; --tinta-800: 84 80 80; --tinta-900: 247 247 247;
+  --ahorro-50: 25 56 38; --ahorro-600: 126 224 157; --alerta-50: 70 30 28; --alerta-600: 255 150 140;
 }
-.hero { @apply border border-slate-200 bg-white; }
-
-/* Estilo Carteles: señalética de calle (amarillo de advertencia, verde de autopista, asfalto). */
-:root[data-tema="carteles"] {
-  --ambar-50: 255 250 219; --ambar-100: 255 240 163; --ambar-300: 255 221 51; --ambar-400: 255 205 0; --ambar-500: 230 180 0; --ambar-700: 120 84 0;
-  --tinta-50: 232 244 238; --tinta-100: 196 222 209; --tinta-600: 0 107 63; --tinta-800: 0 82 48; --tinta-900: 23 23 23;
-  --side: 0 107 63; --side-fg: 255 255 255; --panel: 0 107 63;
+:root[data-tema="claro"] {
+  color-scheme: light;
+  --fondo: 243 243 244; --carta: 255 255 255; --barra: 51 49 49; --panel: 44 42 42;
+  --ambar-50: 255 250 230; --ambar-100: 255 239 184; --ambar-500: 204 148 0; --ambar-700: 115 77 0;
+  --tinta-50: 243 243 244; --tinta-100: 214 214 218; --tinta-600: 82 82 88; --tinta-800: 44 42 42; --tinta-900: 26 26 26;
+  --ahorro-50: 233 248 239; --ahorro-600: 18 105 56; --alerta-50: 253 239 238; --alerta-600: 176 48 42;
 }
-[data-tema="carteles"] .hero { @apply border-4 border-petroleo-900 bg-ambar-400; }
-[data-tema="carteles"] .card { @apply border-2 border-petroleo-900; }
-body { @apply bg-slate-50 text-petroleo-900 antialiased; }
+body { @apply bg-fondo text-petroleo-900 antialiased; }
+:focus-visible { outline: 3px solid rgb(var(--ambar-500)); outline-offset: 2px; }
 @layer components {
-  .card { @apply rounded-2xl bg-white p-4 shadow-suave; }
-  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-primary { @apply btn bg-ambar-400 text-petroleo-900 hover:bg-ambar-500; }
-  .btn-dark { @apply btn bg-petroleo-800 text-white hover:bg-petroleo-900; }
-  .btn-soft { @apply btn border border-petroleo-100 bg-white hover:bg-petroleo-50; }
-  .input { @apply w-full min-h-11 rounded-xl border border-petroleo-100 bg-white px-3 py-2 text-sm outline-none focus:border-petroleo-600; }
-  .label { @apply mb-1 block text-xs font-bold text-petroleo-600; }
-  .h1 { @apply text-2xl font-extrabold tracking-tight; }
+  .card { @apply rounded-lg bg-carta p-4; }
+  .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded px-4 py-2 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-ambar-400 text-neutral-900 hover:bg-ambar-300; }
+  .btn-dark { @apply btn bg-petroleo-800 text-white hover:brightness-125; }
+  .btn-soft { @apply btn border border-petroleo-100 bg-carta hover:bg-petroleo-50; }
+  .input { @apply min-h-12 w-full rounded border border-petroleo-100 bg-carta px-3 py-2 text-base outline-none placeholder:text-petroleo-600 focus:border-ambar-500; }
+  .label { @apply mb-1 block text-base font-medium text-petroleo-600; }
+  .h1 { @apply text-3xl font-bold; }
+  .h2 { @apply text-2xl font-bold sm:text-[28px]; }
+  .sin-barra { scrollbar-width: none; }
+  .sin-barra::-webkit-scrollbar { display: none; }
 }
-
-/* Cinta de colaboradores: se detiene al pasar el mouse, al tocarla o al navegar con teclado. */
-@keyframes cinta { to { transform: translateX(-50%); } }
-.cinta-pista { animation: cinta 28s linear infinite; }
-.cinta:hover .cinta-pista, .cinta:active .cinta-pista, .cinta:focus-within .cinta-pista { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .cinta { overflow-x: auto; } .cinta-pista { animation: none; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }

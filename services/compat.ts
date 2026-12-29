@@ -14,7 +14,7 @@ export function evaluateCompat(offer: Offer, v: Vehicle, zona: Zone): { estado: 
   }
   const q = offer.quotedFor;
   if (!same(q.marca, v.marca) || !same(q.modelo, v.modelo)) return { estado: "rojo", motivo: `Cotizado para ${q.marca} ${q.modelo}.` };
-  if (q.anio !== v.anio) return { estado: "rojo", motivo: `Cotizado para el año ${q.anio}. Tu nave es ${v.anio}.` };
+  if (q.anio !== v.anio) return { estado: "rojo", motivo: `Cotizado para el año ${q.anio}. Tu auto es ${v.anio}.` };
   if (!same(q.fase, v.fase)) return { estado: "amarillo", motivo: `Cotizado para ${q.fase}. Verificar con ${v.fase}.` };
   const motorImporta = zona === "Enfriamiento" || zona === "Mecánica";
   if (motorImporta && !same(q.motor, v.motor))

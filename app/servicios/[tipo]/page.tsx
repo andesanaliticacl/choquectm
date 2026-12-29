@@ -24,7 +24,7 @@ function Formulario({ tipo }: { tipo: string }) {
   const [mensaje, setMensaje] = useState("");
   const [recibida, setRecibida] = useState(false);
   const [enviando, setEnviando] = useState(false);
-  if (!s) return <Empty text="Ese servicio no existe, panita." href="/" cta="Volver al inicio" />;
+  if (!s) return <Empty text="Ese servicio no existe." href="/" cta="Volver al inicio" />;
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
@@ -52,17 +52,17 @@ function Formulario({ tipo }: { tipo: string }) {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <Header title={`${s.icono} ${s.nombre}`} sub={s.texto} />
-      <p className="mb-3 rounded-xl bg-ambar-100 p-3 text-xs font-bold">Servicio en preparación: todavía no hay proveedores asociados ni precios publicados.</p>
+      <Header title={s.nombre} sub={s.texto} />
+      <p className="mb-3 rounded bg-ambar-100 p-3 text-xs font-bold">Servicio en preparación: todavía no hay proveedores asociados ni precios publicados.</p>
       {mensaje ? (
         <div className="card">
-          <p className="font-extrabold">{enviando ? "Enviando…" : recibida ? "¡Solicitud recibida! Te contactaremos." : "Tu solicitud está lista, falta enviarla por WhatsApp."}</p>
-          <pre className="my-3 whitespace-pre-wrap rounded-xl bg-petroleo-50 p-3 font-sans text-sm">{mensaje}</pre>
+          <p className="font-bold">{enviando ? "Enviando…" : recibida ? "¡Solicitud recibida! Te contactaremos." : "Tu solicitud está lista, falta enviarla por WhatsApp."}</p>
+          <pre className="my-3 whitespace-pre-wrap rounded bg-petroleo-50 p-3 font-sans text-sm">{mensaje}</pre>
           <div className="flex flex-wrap gap-2"><a className="btn-primary" target="_blank" rel="noreferrer" href={waLink(mensaje)}>Enviar por WhatsApp</a>{!recibida && !enviando && <button className="btn-soft" onClick={() => setMensaje("")}>Corregir</button>}</div>
         </div>
       ) : (
         <form onSubmit={enviar} noValidate className="card">
-          {vehicle && <p className="mb-3 rounded-xl bg-petroleo-50 p-3 text-sm">🚗 Para tu <b>{vehicle.marca} {vehicle.modelo} {vehicle.anio}</b> · {vehicle.patente}</p>}
+          {vehicle && <p className="mb-3 rounded bg-petroleo-50 p-3 text-sm">Para tu <b>{vehicle.marca} {vehicle.modelo} {vehicle.anio}</b> · {vehicle.patente}</p>}
           <div className="grid gap-3 sm:grid-cols-2">
             {campo("nombre", "Nombre")}{campo("telefono", "Teléfono", "tel")}{campo("direccion", tipo === "traslado" ? "¿Desde qué tienda o dirección?" : "¿Dónde estás?")}{campo("comuna", "Comuna")}
             {s.destino && campo("destino", s.destino)}{campo("nota", "Detalle (opcional)")}
@@ -74,7 +74,7 @@ function Formulario({ tipo }: { tipo: string }) {
         </form>
       )}
       {previas.length > 0 && <p className="mt-3 text-xs text-petroleo-600">Ya preparaste {previas.length} solicitud(es); la última el {fecha(previas[0].fecha)}.</p>}
-      <div className="card mt-4"><p className="font-extrabold">¿Tienes grúa, lavado o haces repartos?</p><p className="text-sm">Súmate como proveedor.</p>
+      <div className="card mt-4"><p className="font-bold">¿Tienes grúa, lavado o haces repartos?</p><p className="text-sm">Súmate como proveedor.</p>
         <Link className="btn-soft mt-2" href={`/sumate?tipo=servicio&ofrece=${encodeURIComponent(s.nombre)}`}>Quiero ofrecer mi servicio</Link></div>
       <Link href="/" className="mt-3 inline-block text-sm font-bold underline">Volver al inicio</Link>
     </div>

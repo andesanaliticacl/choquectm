@@ -23,8 +23,6 @@ function useStore() {
   const [recientes, setRecientes] = useState<storage.Recent[]>([]);
   const [solicitudes, setSolicitudes] = useState<storage.Solicitud[]>([]);
   const [creator, setCreator] = useState<Vehicle | "nuevo" | null>(null);
-  const [busqueda, setBusqueda] = useState("");
-  const [filtroInicial, setFiltroInicial] = useState<Record<string, string> | null>(null);
   const [seguidos, setSeguidos] = useState<string[]>([]);
 
   useEffect(() => {
@@ -83,7 +81,7 @@ function useStore() {
 
   return {
     ready: !!data, ...d, vehicle, items, result, maxTiendas, toast,
-    notify: setToast, busqueda, setBusqueda, filtroInicial, setFiltroInicial, seguidos,
+    notify: setToast, seguidos,
     seguir(partId: string) { setSeguidos((all) => (all.includes(partId) ? all.filter((x) => x !== partId) : [...all, partId])); }, creator, setCreator,
     recientes: recientes.filter((r) => r.vehicleId === vehicle?.id).map((r) => r.q),
     recordar(q: string) {

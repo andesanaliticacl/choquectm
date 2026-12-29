@@ -31,8 +31,8 @@ export default function ClubPiloto() {
   }
 
   return (
-    <section className="card mb-4 border-2 border-ambar-400">
-      <h2 className="font-extrabold">🏎️ Club de pilotos</h2>
+    <section className="card mb-4 ">
+      <h2 className="font-bold">Club de pilotos</h2>
       {!conectado() ? <p className="text-sm text-petroleo-600">Las inscripciones todavía no están abiertas.</p>
         : prefs.inscrito || estado === "listo" ? <p className="text-sm font-bold text-ahorro-600">Ya estás inscrito en el club. ¡Nos vemos en la pista!</p>
         : (
