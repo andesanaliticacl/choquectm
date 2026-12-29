@@ -2,12 +2,13 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ClipboardList, MessageCircle } from "lucide-react";
-import PartDrawing from "@/components/PartDrawing";
+import ProductImage from "@/components/ProductImage";
 import { Trend } from "@/components/PriceHistory";
 import { Guardar } from "@/components/ProductCard";
 import { urlCategoria } from "@/components/categorias";
 import { CompatBadge, Empty } from "@/components/ui";
 import { TIENDAS } from "@/config";
+import { FOTOS } from "@/data/fotos";
 import { useApp } from "@/contexts/AppContext";
 import { catalog } from "@/mock/seed";
 import { autoDe, ofertasDe } from "@/services/buscar";
@@ -27,7 +28,7 @@ export default function Repuesto() {
     <div>
       <nav aria-label="Ruta" className="mb-3 flex flex-wrap items-center gap-2 text-petroleo-600"><Link className="inline-flex min-h-11 items-center hover:underline" href="/buscar">Repuestos</Link>/<Link className="inline-flex min-h-11 items-center hover:underline" href={urlCategoria(p.zona)}>{p.zona}</Link></nav>
       <div className="grid items-start gap-6 lg:grid-cols-[420px_1fr]">
-        <figure className="relative rounded-lg bg-white p-8 text-neutral-600"><Guardar id={p.id} nombre={p.nombre} /><PartDrawing nombre={p.nombre} className="mx-auto h-56 w-full lg:h-72" /><figcaption className="text-center">Dibujo referencial</figcaption></figure>
+        <figure className="relative rounded-lg bg-white p-8 text-neutral-600"><Guardar id={p.id} nombre={p.nombre} /><ProductImage id={p.id} nombre={p.nombre} className="mx-auto h-56 w-full lg:h-72" /><figcaption className="text-center">{FOTOS[p.id] ? `Foto: ${FOTOS[p.id].de}` : "Dibujo referencial"}</figcaption></figure>
         <div className="min-w-0">
           <h1 className="h1">{p.nombre}</h1>
           {mejor ? <p className="mt-3 text-4xl font-bold">{clp(mejor.price)}</p> : <p className="mt-3 text-2xl font-semibold text-petroleo-600">Sin precio aún</p>}

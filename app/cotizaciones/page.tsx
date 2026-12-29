@@ -1,15 +1,15 @@
 "use client";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { Plus, Trash2 } from "lucide-react";
 import Select from "@/components/Select";
 import { useApp } from "@/contexts/AppContext";
 import { DemoTag, Empty, Header } from "@/components/ui";
 import { catalog } from "@/mock/seed";
 import { grossPrice } from "@/services/compat";
+import { filaVacia, revisarFilas, totalFilas, type Fila } from "@/services/cotizacion";
 import { clp, fecha } from "@/utils/format";
 import type { PartKind } from "@/types";
-
-interface Draft { partId: string; price: number; iva: boolean; code: string; kind: PartKind }
 
 const tabs = ["Recibidas", "Pendientes", "Vencidas"] as const;
 
@@ -17,8 +17,8 @@ export default function Cotizaciones() {
   const { vehicle, stores, offers, requests, items, addManualOffers, addParts, ensurePart, notify } = useApp();
   const [tab, setTab] = useState<(typeof tabs)[number]>("Recibidas");
   const [open, setOpen] = useState("");
-  const [form, setForm] = useState({ storeId: "adriazola", partId: "parachoques", price: "", iva: true, code: "", dias: "", kind: "desconocido" });
-  const [draft, setDraft] = useState<Draft[]>([]);
+  const [form, setForm] = useState({ storeId: "", iva: true, dias: "" });
+  const [filas, setFilas] = useState<Fila[]>([filaVacia(1)]);
   const [error, setError] = useState("");
 
   const list = stores.flatMap((s) => {
@@ -30,38 +30,29 @@ export default function Cotizaciones() {
     return [{ s, own, req, vigencia, estado }];
   });
 
-  const nombre = (id: string) => catalog.find((c) => c.id === id)!.nombre;
-  const current = (): Draft | null => {
-    const price = Number(form.price);
-    if (!Number.isInteger(price) || price <= 0) { setError("Ingresa el precio en pesos, mayor que 0."); return null; }
-    return { partId: form.partId, price, iva: form.iva, code: form.code.trim(), kind: form.kind as PartKind };
-  };
-  const merge = (d: Draft) => [...draft.filter((x) => x.partId !== d.partId), d];
+  const editar = (key: number, change: Partial<Fila>) => setFilas((all) => all.map((f) => (f.key === key ? { ...f, ...change } : f)));
+  // Si el repuesto ya está en la lista, parte con la cantidad que se pidió.
+  const elegir = (key: number, partId: string) => editar(key, { partId, cantidad: String(items.find((i) => i.partId === partId)?.cantidad ?? 1) });
+  const otra = () => setFilas((all) => [...all, filaVacia(Math.max(...all.map((f) => f.key)) + 1)]);
+  const total = totalFilas(filas, form.iva);
 
-  function addToDraft(e: FormEvent) {
+  function save(e: FormEvent) {
     e.preventDefault();
-    const d = current();
-    if (!d) return;
-    setDraft(merge(d)); setError(""); setForm({ ...form, price: "", code: "" });
-  }
-
-  function save() {
     if (!vehicle) return setError("Primero guarda un vehículo.");
-    let all = draft;
-    // Si quedó una pieza escrita sin agregar, también se guarda.
-    if (form.price) { const d = current(); if (!d) return; all = merge(d); }
-    if (!all.length) return setError("Agrega al menos una pieza.");
+    if (!form.storeId) return setError("Elige la tienda que te cotizó.");
+    const r = revisarFilas(filas);
+    if ("error" in r) return setError(r.error);
     const now = new Date();
-    addManualOffers(all.map((d) => ({
-      storeId: form.storeId, partId: d.partId, price: d.price, priceIncludesVat: d.iva, code: d.code,
-      kind: d.kind, origin: "manual", quotedAt: now.toISOString(),
-      validUntil: form.dias ? new Date(now.getTime() + Number(form.dias) * 864e5).toISOString() : undefined,
+    addManualOffers(r.lineas.map((l) => ({
+      storeId: form.storeId, partId: l.partId, price: l.price, priceIncludesVat: form.iva, code: l.code,
+      kind: l.kind, origin: "manual", quotedAt: now.toISOString(),
+      validUntil: Number(form.dias) > 0 ? new Date(now.getTime() + Number(form.dias) * 864e5).toISOString() : undefined,
       quotedFor: { marca: vehicle.marca, modelo: vehicle.modelo, anio: vehicle.anio, fase: vehicle.fase, motor: vehicle.motor },
     })));
-    addParts(all.map((d) => ({ partId: d.partId })));
-    setDraft([]); setError(""); setForm({ ...form, price: "", code: "" });
+    addParts(r.lineas.map((l) => ({ partId: l.partId, cantidad: l.cantidad })));
+    setFilas([filaVacia(1)]); setError("");
     setTab("Recibidas"); setOpen(form.storeId);
-    notify(`Cotización guardada con ${all.length} pieza(s).`);
+    notify(`Cotización guardada con ${r.lineas.length} ${r.lineas.length === 1 ? "producto" : "productos"}.`);
     scrollTo(0, 0);
   }
   const set = (change: Partial<typeof form>) => setForm({ ...form, ...change });
@@ -88,34 +79,40 @@ export default function Cotizaciones() {
         </section>
       ))}
 
-      <form onSubmit={addToDraft} className="card mt-5" noValidate>
-        <h2 className="mb-2 font-bold">Agregar cotización manual</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+      <form onSubmit={save} className="card mt-5" noValidate>
+        <h2 className="h2 mb-3">Anotar una cotización</h2>
+        <div className="grid gap-3 sm:grid-cols-3">
           <Select label="Tienda" value={form.storeId} options={stores.map((s): [string, string] => [s.id, s.nombre])} onChange={(storeId) => set({ storeId })} />
-          <label><span className="label">Vigencia de la cotización (días)</span><input className="input" type="number" min={1} value={form.dias} onChange={(e) => set({ dias: e.target.value })} /></label>
+          <Select label="Los precios son" value={form.iva ? "iva" : "neto"} options={[["iva", "Con IVA incluido"], ["neto", "Neto (se suma 19%)"]]} onChange={(v) => set({ iva: v === "iva" })} />
+          <label><span className="label">Días de vigencia (opcional)</span><input className="input" type="number" min={1} value={form.dias} onChange={(e) => set({ dias: e.target.value })} /></label>
         </div>
-        <div className="mt-3 grid gap-3 rounded bg-petroleo-50 p-3 sm:grid-cols-2 lg:grid-cols-5">
-          <Select label="Pieza" value={form.partId} options={catalog.map((c): [string, string] => [c.id, c.nombre])} onChange={(partId) => set({ partId })} onCreate={(name) => set({ partId: ensurePart(name) })} />
-          <label><span className="label">Precio</span><input className="input" type="number" min={1} value={form.price} onChange={(e) => set({ price: e.target.value })} /></label>
-          <Select label="El precio es" value={form.iva ? "iva" : "neto"} options={[["iva", "Con IVA incluido"], ["neto", "Neto (se suma 19%)"]]} onChange={(v) => set({ iva: v === "iva" })} />
-          <label><span className="label">Código</span><input className="input" value={form.code} onChange={(e) => set({ code: e.target.value })} /></label>
-          <Select label="Tipo" value={form.kind} options={[["desconocido", "No informado"], ["original", "Original"], ["alternativo", "Alternativo"]]} onChange={(kind) => set({ kind })} />
-          <button className="btn-dark sm:col-span-2 lg:col-span-5">+ Agregar pieza</button>
+        {filas.map((f, n) => (
+          <fieldset key={f.key} className="mt-4 border-t border-petroleo-100 pt-3">
+            <legend className="sr-only">Producto {n + 1}</legend>
+            <div className="flex min-h-12 items-center justify-between gap-3">
+              <p className="text-lg font-bold">Producto {n + 1}</p>
+              {filas.length > 1 && <button type="button" aria-label={`Quitar producto ${n + 1}`} className="inline-flex min-h-12 items-center gap-2 px-2 font-semibold text-alerta-600" onClick={() => setFilas(filas.filter((x) => x.key !== f.key))}><Trash2 size={18} />Quitar</button>}
+            </div>
+            <div className="grid grid-cols-[96px_1fr] gap-3 sm:grid-cols-[1fr_96px_160px]">
+              <Select className="col-span-2 sm:col-span-1" label="Repuesto" value={f.partId} options={catalog.map((c): [string, string] => [c.id, c.nombre])} onChange={(partId) => elegir(f.key, partId)} onCreate={(name) => elegir(f.key, ensurePart(name))} />
+              <label><span className="label">Cantidad</span><input className="input" type="number" min={1} value={f.cantidad} onChange={(e) => editar(f.key, { cantidad: e.target.value })} /></label>
+              <label><span className="label">Precio por unidad</span><input className="input" type="number" min={1} value={f.price} onChange={(e) => editar(f.key, { price: e.target.value })} /></label>
+            </div>
+            <details className="mt-1">
+              <summary className="flex min-h-12 cursor-pointer items-center underline">Código y tipo (opcional)</summary>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label><span className="label">Código</span><input className="input" value={f.code} onChange={(e) => editar(f.key, { code: e.target.value })} /></label>
+                <Select label="Tipo" value={f.kind} options={[["desconocido", "No informado"], ["original", "Original"], ["alternativo", "Alternativo"]]} onChange={(kind) => editar(f.key, { kind: kind as PartKind })} />
+              </div>
+            </details>
+          </fieldset>
+        ))}
+        <button type="button" className="btn-soft mt-3 w-full" onClick={otra}><Plus size={18} />Agregar otro producto</button>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-petroleo-100 pt-4">
+          <p>Total con IVA<b className="block text-2xl">{clp(total)}</b></p>
+          <button className="btn-primary w-full sm:w-auto">Guardar cotización</button>
         </div>
-        {!form.iva && Number(form.price) > 0 && <p className="mt-2 text-sm">Con IVA: <b>{clp(grossPrice({ price: Number(form.price), priceIncludesVat: false }))}</b></p>}
-        {draft.length > 0 && (
-          <ul className="mt-3 text-sm">
-            {draft.map((d) => (
-              <li key={d.partId} className="flex items-center justify-between gap-2 border-t border-petroleo-100 py-1.5">
-                <span>{nombre(d.partId)}{d.code && ` · ${d.code}`}</span>
-                <span className="flex items-center gap-3"><b>{clp(grossPrice({ price: d.price, priceIncludesVat: d.iva }))}</b>
-                  <button type="button" className="text-xs font-bold text-alerta-600 underline" onClick={() => setDraft(draft.filter((x) => x.partId !== d.partId))}>Quitar</button></span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {error && <p className="mt-2 text-sm font-bold text-alerta-600">{error}</p>}
-        <button type="button" className="btn-primary mt-3" onClick={save}>Guardar cotización{draft.length > 0 && ` (${draft.length})`}</button>
+        {error && <p role="alert" className="mt-3 font-bold text-alerta-600">{error}</p>}
       </form>
     </div>
   );

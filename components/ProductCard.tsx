@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Heart } from "lucide-react";
-import PartDrawing from "@/components/PartDrawing";
+import ProductImage from "@/components/ProductImage";
 import { CompatBadge } from "@/components/ui";
 import { useApp } from "@/contexts/AppContext";
 import { autoDe, type Resultado } from "@/services/buscar";
@@ -26,7 +26,7 @@ export default function ProductCard({ p, ofertas }: Resultado) {
   return (
     <article className="relative flex h-full flex-col overflow-hidden rounded-lg bg-carta">
       <Guardar id={p.id} nombre={p.nombre} />
-      <Link href={href} tabIndex={-1} aria-hidden="true" className="block bg-white p-5"><PartDrawing nombre={p.nombre} className="mx-auto h-32 w-full sm:h-40" /></Link>
+      <Link href={href} tabIndex={-1} aria-hidden="true" className="block bg-white p-5"><ProductImage id={p.id} nombre={p.nombre} className="mx-auto h-32 w-full sm:h-40" /></Link>
       <div className="flex flex-1 flex-col p-3">
         <h3 className="line-clamp-3 text-lg font-bold leading-snug"><Link href={href} className="hover:underline">{p.nombre}</Link></h3>
         {mejor ? <>

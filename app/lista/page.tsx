@@ -102,7 +102,7 @@ export default function Lista() {
               </section>
             ))}
             <div className="flex flex-wrap gap-2 py-3">
-              <button className="btn-dark" disabled={!marcadas.length} onClick={() => setMsg(storeMessage(vehicle, marcadas))}>Generar mensaje para tiendas</button>
+              <button className="btn-dark" disabled={!marcadas.length} onClick={() => setMsg(storeMessage(vehicle, marcadas))}>Pedir cotización{marcadas.length > 0 && ` (${marcadas.length} ${marcadas.length === 1 ? "producto" : "productos"})`}</button>
               <Link href="/comparador" className="btn-soft">Comparar tienda por tienda</Link>
             </div>
           </div>
