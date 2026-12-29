@@ -5,7 +5,10 @@ export const waLink = (texto: string) => `https://wa.me/${NEGOCIO_WHATSAPP}?text
 /** Marcha blanca: cambia la fecha de inicio o la duración aquí. */
 export const MARCHA_BLANCA = { inicio: "2026-12-16", meses: 3 };
 
-/** Solo negocios con los que de verdad hay acuerdo. Para el logo, copia el archivo en public/colaboradores/ y pon "/colaboradores/coroca.png". */
+/**
+ * Solo negocios con los que de verdad hay acuerdo. Cada uno tiene su página en /colaboradores/<id>, que se arma con estos datos.
+ * Para sumar otro: copia un bloque, cambia los datos y deja su logo en public/colaboradores/. Lo vacío no se muestra o dice "Por confirmar".
+ */
 export interface Colaborador {
   id: string; nombre: string; detalle: string; logo: string; direccion: string; horario: string;
   /** "tienda" publica precios y aparece en el buscador; "taller" solo muestra su ficha. */
@@ -13,6 +16,20 @@ export interface Colaborador {
   ventas: string[]; atencion: string;
   /** Dirección de su web (https://...). Vacío mientras no esté confirmada. */
   web: string;
+  /** Otros sitios suyos. Si no hay web, su página lleva a Mercado Libre y, si tampoco hay, a Instagram. */
+  mercadoLibre?: string; instagram?: string;
+  /** Color de su marca (se usa con letra blanca encima). */
+  color: string;
+  /** Una frase que resume lo que hace, y la lista de lo que ofrece. */
+  resumen: string; hace: string[];
+}
+
+/** A dónde se envía a la gente después de leer el resumen. */
+export function destino(c: Colaborador): { nombre: string; url: string } | null {
+  if (c.web) return { nombre: "su página", url: c.web };
+  if (c.mercadoLibre) return { nombre: "su Mercado Libre", url: c.mercadoLibre };
+  if (c.instagram) return { nombre: "su Instagram", url: `https://www.instagram.com/${c.instagram}/` };
+  return null;
 }
 export const COLABORADORES: Colaborador[] = [
   {
@@ -21,9 +38,17 @@ export const COLABORADORES: Colaborador[] = [
     horario: "Lunes a viernes 09:30 a 17:30 · Sábado 09:30 a 14:00",
     ventas: ["+56 9 5432 9781", "+56 9 7556 3867", "+56 9 4185 1018"],
     atencion: "+56 9 7998 4687",
+    mercadoLibre: "https://www.mercadolibre.cl/pagina/repuestoscoroca", color: "#b34700",
+    resumen: "Repuestos para autos chinos, con foco en Foton y Chery.",
+    hace: ["Mecánica y mantención", "Frenos", "Dirección y suspensión", "Sensores y electrónica", "Aceites y filtros"],
   },
   // Datos de contacto por confirmar: la ficha muestra solo lo que esté lleno.
-  { id: "garage-re", nombre: "Garage Roberto Espinoza", detalle: "Taller mecánico", tipo: "taller", logo: "/colaboradores/garage-roberto-espinoza.png", web: "", direccion: "", horario: "", ventas: [], atencion: "" },
+  {
+    id: "garage-re", nombre: "Garage Roberto Espinoza", detalle: "Taller mecánico", tipo: "taller", logo: "/colaboradores/garage-roberto-espinoza.png", web: "",
+    direccion: "", horario: "", ventas: [], atencion: "", instagram: "garagerobertoespinoza", color: "#0a4694",
+    resumen: "Taller mecánico automotriz especializado.",
+    hace: ["Afinamiento", "Mantención", "Mecánica", "Frenos", "Desabolladura y pintura"],
+  },
 ];
 /** Los colaboradores que venden repuestos. */
 export const TIENDAS = COLABORADORES.filter((c) => c.tipo === "tienda");

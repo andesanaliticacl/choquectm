@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Car, Scale, MessageCircle, Package, Sparkles, Truck, Wrench } from "lucide-react";
 import Carrusel from "@/components/Carrusel";
 import { CATEGORIAS, urlCategoria } from "@/components/categorias";
-import Colaboradores, { FichaBoton } from "@/components/Colaboradores";
+import Colaboradores from "@/components/Colaboradores";
 import Hero from "@/components/Hero";
 import PartDrawing from "@/components/PartDrawing";
 import ProductCard from "@/components/ProductCard";
@@ -58,7 +58,7 @@ export default function Inicio() {
         <section aria-labelledby="t-servicios" className="mt-12">
           <h2 id="t-servicios" className="h2 mb-4">Servicios</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {taller && <FichaBoton c={taller} className={servicio}><Wrench size={30} className="shrink-0 text-ambar-500" /><span><b className="text-lg">Taller mecánico</b><span className="block text-petroleo-600">{taller.nombre}</span></span></FichaBoton>}
+            {taller && <Link href={`/colaboradores/${taller.id}`} className={servicio}><Wrench size={30} className="shrink-0 text-ambar-500" /><span><b className="text-lg">Taller mecánico</b><span className="block text-petroleo-600">{taller.nombre}</span></span></Link>}
             {SERVICIOS.map((s) => { const Icon = ICONOS[s.id]; return <Link key={s.id} href={`/servicios/${s.id}`} className={servicio}><Icon size={30} className="shrink-0 text-ambar-500" /><span><b className="text-lg">{s.nombre}</b><span className="block text-petroleo-600">Próximamente</span></span></Link>; })}
           </div>
           <Link href="/emergencia" className="mt-3 flex min-h-14 items-center justify-between gap-3 rounded-lg border-l-4 border-red-600 bg-carta px-4 py-3 hover:bg-petroleo-50"><span><b className="text-lg">¿Chocaste?</b> <span className="text-petroleo-600">Qué hacer y a quién llamar.</span></span><span className="font-semibold underline">Ver pasos</span></Link>

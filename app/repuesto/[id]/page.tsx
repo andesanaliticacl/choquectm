@@ -50,7 +50,7 @@ export default function Repuesto() {
               return (
                 <li key={o.storeId} className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-petroleo-100 p-4 last:border-0">
                   <div className="min-w-[180px] flex-1">
-                    <p className="text-lg font-bold">{stores.find((s) => s.id === o.storeId)?.nombre}</p>
+                    <p className="text-lg font-bold">{c ? <Link href={`/colaboradores/${c.id}`} className="underline">{c.nombre}</Link> : stores.find((s) => s.id === o.storeId)?.nombre}</p>
                     <p className="text-petroleo-600">{o.origin === "colaborador" ? `Precio visto el ${fecha(o.quotedAt)}` : o.origin === "manual" ? `Lo anotaste el ${fecha(o.quotedAt)}` : "Precio de ejemplo"}</p>
                     {compat && <div className="mt-1"><CompatBadge estado={compat.estado} />{compat.estado !== "verde" && <p className="text-petroleo-600">{compat.motivo}</p>}</div>}
                     {real && history.filter((h) => h.partId === p.id && h.storeId === o.storeId).length > 1 && <Trend partId={p.id} storeId={o.storeId} />}
