@@ -65,7 +65,7 @@ export default function Inicio() {
         </section>
 
         <section aria-labelledby="t-tiendas" className="mt-12">
-          <h2 id="t-tiendas" className="h2 mb-4">Trabajan con nosotros</h2>
+          <h2 id="t-tiendas" className="h2 mb-4">Colaboradores</h2>
           <Colaboradores />
         </section>
       </div>
