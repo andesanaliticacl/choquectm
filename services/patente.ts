@@ -32,8 +32,9 @@ export function leerVehiculo(data: unknown): DatosPatente | null {
   const make = String(d.make ?? "").trim(), model = String(d.model ?? "").trim(), anio = Number(d.year);
   if (!make || !model || !Number.isInteger(anio) || anio < 1950) return null;
   const marca = Object.keys(AUTOS).find((m) => normalizar(m) === normalizar(make)) ?? titulo(make);
-  // El modelo más largo que aparezca completo: "TIGGO 3 PRO" es Tiggo 3.
-  const conocido = Object.keys(AUTOS[marca] ?? {}).sort((a, b) => b.length - a.length).find((m) => junto(model).includes(junto(m)));
+  // El modelo que aparezca primero y, si empatan, el más largo: "MIDI CARGO" es Midi y "TIGGO 3 PRO" es Tiggo 3.
+  const donde = (m: string) => junto(model).indexOf(junto(m));
+  const conocido = Object.keys(AUTOS[marca] ?? {}).filter((m) => donde(m) >= 0).sort((a, b) => donde(a) - donde(b) || b.length - a.length)[0];
   const modelo = conocido ?? titulo(model);
   const tipos = carrocerias(marca, modelo);
   const dicho = segun(TIPO, d.type);

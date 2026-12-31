@@ -15,7 +15,7 @@ export default function Compra() {
   const names = (ids: string[]) => ids.map((i) => item(i).nombre).join(", ");
 
   const resumen = () => [
-    `Repuestos para ${vehicle.marca} ${vehicle.modelo} ${vehicle.anio} (${vehicle.patente})`,
+    `Repuestos para ${vehicle.marca} ${vehicle.modelo} ${vehicle.anio}${vehicle.patente && ` (${vehicle.patente})`}`,
     ...result.best.storeIds.flatMap((s) => [
       `\n${stores.find((x) => x.id === s)!.nombre}:`,
       ...result.best.lines.filter((l) => l.storeId === s).map((l) => `- ${l.cantidad} x ${item(l.partId).nombre} ${clp(l.total)}`),

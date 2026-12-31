@@ -5,6 +5,7 @@ import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { Check, ChevronLeft, ChevronRight, ImagePlus, Search, Volume2, VolumeX, X } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
 import BuscarPatente from "@/components/BuscarPatente";
+import EscribirAuto from "@/components/EscribirAuto";
 import { HelmetPicker } from "@/components/Helmet";
 import { categoria } from "@/services/pilot";
 import { AUTOS, carrocerias, tipoValido } from "@/services/autos";
@@ -52,7 +53,7 @@ function Game({ initial, close }: { initial: Vehicle | "nuevo"; close: () => voi
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
-  /** Auto encontrado por patente, a la espera de un "sí, es mi auto". */
+  /** Auto escrito o encontrado por patente, a la espera de un "sí, es mi auto". */
   const [hallado, setHallado] = useState(false);
   const [sound, setSound] = useState(false);
 
@@ -72,7 +73,7 @@ function Game({ initial, close }: { initial: Vehicle | "nuevo"; close: () => voi
     if (s === 1 && !v.modelo.trim()) return "Elige o escribe el modelo.";
     if (s === 2 && (!Number.isInteger(v.anio) || v.anio < 1950 || v.anio > nowYear() + 1)) return "Ese año no es válido.";
     if (s === 6) {
-      if (!PLATE.test(v.patente.trim())) return "Escribe la patente, por ejemplo BB-CD 32.";
+      if (v.patente.trim() && !PLATE.test(v.patente.trim())) return "Revisa la patente, por ejemplo BB-CD 32, o déjala vacía.";
       return vinError(v.vin) ?? "";
     }
     return "";
@@ -106,7 +107,7 @@ function Game({ initial, close }: { initial: Vehicle | "nuevo"; close: () => voi
         <div className="mx-auto flex min-h-full max-w-3xl flex-col p-4">
           <div className="flex items-center gap-3">
             <div className="flex-1">
-              <p className="flex justify-between text-xs font-bold text-ambar-400"><span>{done ? "Listo" : `Paso ${step + 1} de ${STEPS.length} · ${STEPS[step]}`}</span><span>Ficha {power}%</span></p>
+              <p className="flex justify-between text-xs font-bold text-ambar-400"><span>{done ? "Listo" : hallado ? "Confirma tu auto" : `Paso ${step + 1} de ${STEPS.length} · ${STEPS[step]}`}</span><span>Ficha {power}%</span></p>
               <div className="mt-1 h-2 overflow-hidden rounded-full bg-white/20"><motion.div className="h-full rounded-full bg-ambar-400" animate={{ width: `${done ? 100 : Math.max(6, (step / STEPS.length) * 100)}%` }} /></div>
             </div>
             <button type="button" aria-label={sound ? "Silenciar" : "Activar sonido"} aria-pressed={!sound} onClick={() => setSound(!sound)} className="rounded-full bg-white/10 p-2">{sound ? <Volume2 size={18} /> : <VolumeX size={18} />}</button>
@@ -150,6 +151,9 @@ function Game({ initial, close }: { initial: Vehicle | "nuevo"; close: () => voi
                 <h2 className="text-2xl font-bold">¿Es este tu auto?</h2>
                 <p className="mt-2 text-xl font-bold text-ambar-400">{v.marca} {v.modelo} {v.anio}</p>
                 <p className="text-white/70">{[v.version, v.motor, v.tipo].filter(Boolean).join(" · ")}</p>
+                {carrocerias(v.marca, v.modelo).length > 1 && <div className="mt-4 flex flex-wrap justify-center gap-2" role="group" aria-label="Carrocería">
+                  {carrocerias(v.marca, v.modelo).map((t) => <button key={t} type="button" aria-pressed={v.tipo === t} className={tile(v.tipo === t)} onClick={() => pick({ tipo: t })}>{t}</button>)}
+                </div>}
                 <div className="mt-5 grid gap-2">
                   <button type="button" className="btn-primary text-lg" onClick={guardar}><Check size={20} />Sí, guardar mi auto</button>
                   <button type="button" className="btn border border-white/40" onClick={() => setHallado(false)}>Corregir algo</button>
@@ -157,7 +161,8 @@ function Game({ initial, close }: { initial: Vehicle | "nuevo"; close: () => voi
               </div>}
               {step === 0 && !hallado && <>
                 {!editing && <BuscarPatente inicial={v.patente} onAuto={(patente, d) => { setV((x) => ({ ...x, ...d, patente, tipo: d.tipo ?? tipoValido({ ...d, tipo: x.tipo }) })); setError(""); setHallado(true); sfx("next"); }} />}
-                <h2 className="mb-3 text-xl font-bold">¿Qué marca es?</h2>
+                {!editing && <EscribirAuto onAuto={(a) => { setV((x) => ({ ...x, ...a, tipo: tipoValido({ ...a, tipo: x.tipo }) })); setError(""); setHallado(true); sfx("next"); }} />}
+                <h2 className="mb-3 text-xl font-bold">{editing ? "¿Qué marca es?" : "O elige la marca"}</h2>
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{Object.keys(AUTOS).map((b) => <button key={b} type="button" className={tile(v.marca === b)} onClick={() => pick(v.marca === b ? { marca: b } : { marca: b, modelo: "", version: "", fase: "", motor: "", foto: "" })}>{b}</button>)}</div>
                 <input className={`${field} mt-3`} aria-label="Otra marca" placeholder="¿Otra marca? Escríbela" value={v.marca in AUTOS ? "" : v.marca} onChange={(e) => set({ marca: e.target.value })} />
               </>}
@@ -206,7 +211,7 @@ function Game({ initial, close }: { initial: Vehicle | "nuevo"; close: () => voi
                 </div>
               </>}
               {step === 6 && <>
-                <h2 className="mb-3 text-center text-xl font-bold">¿Cuál es la patente?</h2>
+                <h2 className="mb-3 text-center text-xl font-bold">¿Cuál es la patente? (opcional)</h2>
                 <div className="mx-auto w-full max-w-xs rounded border-4 border-slate-900 bg-white p-2 ring-4 ring-white/30">
                   <input autoFocus aria-label="Patente" maxLength={9} placeholder="AB·CD·12" value={v.patente} onChange={(e) => set({ patente: e.target.value.toUpperCase() })} className="w-full bg-transparent text-center text-4xl font-bold tracking-widest text-slate-900 outline-none placeholder:text-slate-300" />
                   <p className="text-center text-base font-bold tracking-[.4em] text-slate-500">CHILE</p>

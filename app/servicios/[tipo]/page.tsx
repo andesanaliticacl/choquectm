@@ -32,7 +32,7 @@ function Formulario({ tipo }: { tipo: string }) {
     if (!f.nombre.trim() || !f.direccion.trim()) return setError("Falta tu nombre o la dirección.");
     if (f.telefono.replace(/\D/g, "").length < 8) return setError("Escribe un teléfono válido.");
     if (!contacto) return setError("Necesitamos tu permiso para contactarte.");
-    const auto = vehicle ? `${vehicle.marca} ${vehicle.modelo} ${vehicle.anio}, patente ${vehicle.patente}` : "Sin auto registrado";
+    const auto = vehicle ? `${vehicle.marca} ${vehicle.modelo} ${vehicle.anio}${vehicle.patente && `, patente ${vehicle.patente}`}` : "Sin auto registrado";
     setMensaje([`Hola, quiero pedir: ${s!.nombre}`, `Auto: ${auto}`, `Nombre: ${f.nombre}`, `Teléfono: ${f.telefono}`,
       `Dirección: ${f.direccion}${f.comuna ? `, ${f.comuna}` : ""}`, f.destino && `Destino: ${f.destino}`, f.nota && `Detalle: ${f.nota}`,
       promos && "Acepto recibir avisos de eventos y promociones."].filter(Boolean).join("\n"));
@@ -62,7 +62,7 @@ function Formulario({ tipo }: { tipo: string }) {
         </div>
       ) : (
         <form onSubmit={enviar} noValidate className="card">
-          {vehicle && <p className="mb-3 rounded bg-petroleo-50 p-3 text-sm">Para tu <b>{vehicle.marca} {vehicle.modelo} {vehicle.anio}</b> · {vehicle.patente}</p>}
+          {vehicle && <p className="mb-3 rounded bg-petroleo-50 p-3 text-sm">Para tu <b>{vehicle.marca} {vehicle.modelo} {vehicle.anio}</b>{vehicle.patente && ` · ${vehicle.patente}`}</p>}
           <div className="grid gap-3 sm:grid-cols-2">
             {campo("nombre", "Nombre")}{campo("telefono", "Teléfono", "tel")}{campo("direccion", tipo === "traslado" ? "¿Desde qué tienda o dirección?" : "¿Dónde estás?")}{campo("comuna", "Comuna")}
             {s.destino && campo("destino", s.destino)}{campo("nota", "Detalle (opcional)")}
