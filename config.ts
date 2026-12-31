@@ -57,4 +57,4 @@ export const TIENDAS = COLABORADORES.filter((c) => c.tipo === "tienda");
 export const CONTACTO = { email: "contacto.pascualdelgado@gmail.com", instagram: "choquectm" };
 
 /** Marcas que cubren hoy los colaboradores. */
-export const MARCAS = ["Foton", "Chery"];
+export const MARCAS = ["Foton", "Chery", "Great Wall", "Haval", "JAC", "Maxus", "Changan", "Dongfeng", "FAW"];

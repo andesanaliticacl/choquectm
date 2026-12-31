@@ -18,11 +18,15 @@ export const AUTOS: Record<string, Record<string, Tipo[]>> = {
   Peugeot: { "206": [H, S], "208": [H], "301": [S], "2008": [U], Partner: [F] },
   Mazda: { "2": [H, S], "3": [S, H], "CX-5": [U], "BT-50": [C] },
   Foton: { Midi: [F, C], View: [F], TM3: [C], T3: [C], Tunland: [C] },
-  Chery: { "Tiggo 2": [U], "Tiggo 3": [U], "Tiggo 7": [U] },
-  Changan: { CS15: [U], CS35: [U], Hunter: [C] },
+  Chery: { IQ: [H], "Arrizo 3": [S], "Tiggo 2": [U], "Tiggo 3": [U], "Tiggo 7": [U] },
+  Changan: { CS15: [U], CS35: [U], CX70: [U], Hunter: [C] },
   MG: { MG3: [H], ZS: [U], HS: [U] },
-  Maxus: { T60: [C], V80: [F] },
-  JAC: { JS2: [U], JS3: [U], T8: [C] },
+  Maxus: { T60: [C], C35: [F], V80: [F] },
+  JAC: { S2: [U], S3: [U], S5: [U], JS2: [U], JS3: [U], JS6: [U], T8: [C], Refine: [F] },
+  "Great Wall": { Deer: [C], Safe: [U], Socool: [C], "Wingle 5": [C] },
+  Haval: { H2: [U] },
+  Dongfeng: { "Cargo Van": [F] },
+  FAW: { T80: [C] },
 };
 
 const find = <T>(obj: Record<string, T>, key: string) => Object.entries(obj).find(([k]) => normalizar(k) === normalizar(key.trim()))?.[1];

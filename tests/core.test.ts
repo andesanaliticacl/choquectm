@@ -102,9 +102,9 @@ describe("precios de Repuestos Coroca", () => {
   const coroca = offers.filter((o) => o.storeId === "coroca");
   const midi = { ...vehicles[0], marca: "Foton", modelo: "Midi", anio: 2022 };
   const filtro = coroca.find((o) => o.partId.includes("filtro-aire"))!;
-  it("carga los 22 productos sin inventarles historial", () => {
-    expect(coroca).toHaveLength(22);
-    expect(seedHistory(coroca)).toHaveLength(22);
+  it("carga los 66 productos sin inventarles historial", () => {
+    expect(coroca).toHaveLength(66);
+    expect(seedHistory(coroca)).toHaveLength(66);
   });
   it("compatibilidad: otro auto no calza y sin años queda por verificar", () => {
     expect(evaluateCompat(filtro, vehicles[0], "Mecánica").estado).toBe("rojo");
@@ -116,7 +116,7 @@ describe("carrocerías", () => {
   it("solo las que existen para la marca y modelo", () => {
     expect(carrocerias("Ford", "Ranger")).toEqual(["Camioneta"]);
     expect(carrocerias("Ford", "Otro")).not.toContain("Otra");
-    expect(carrocerias("Chery", "")).toEqual(["SUV"]);
+    expect(carrocerias("Haval", "")).toEqual(["SUV"]);
     expect(tipoValido({ marca: "Peugeot", modelo: "2008", tipo: "Camioneta" })).toBe("SUV");
     expect(carrocerias("Marca rara", "x")).toHaveLength(5);
   });

@@ -1,5 +1,7 @@
 import { TIENDAS } from "@/config";
 import { FECHA_PRECIOS_COROCA, PRECIOS_COROCA } from "@/data/precios-coroca";
+import { FECHA_PRECIOS_ML, PRECIOS_COROCA_ML } from "@/data/precios-coroca-ml";
+import { HISTORIAL_REAL } from "@/data/historial";
 import { normalizar } from "@/utils/format";
 import type { CatalogPart, ListItem, Offer, Preferences, PricePoint, QuoteRequest, Store, Vehicle } from "@/types";
 
@@ -67,11 +69,11 @@ export function seedOffers(now = new Date()): Offer[] {
     quotedAt: now.toISOString(), origin: "demo", ...extra,
   });
   const vence = { validUntil: addDays(now, 2).toISOString() };
-  const coroca: Offer[] = PRECIOS_COROCA.map((p) => {
-    const id = `coroca-${normalizar(p.repuesto).replace(/[^a-z0-9]+/g, "-")}`;
+  const coroca: Offer[] = [...PRECIOS_COROCA, ...PRECIOS_COROCA_ML].map((p) => {
+    const id = `coroca-${p.url ? "ml-" : ""}${normalizar(p.repuesto).replace(/[^a-z0-9]+/g, "-")}`;
     if (!catalog.some((c) => c.id === id)) catalog.push({ id, nombre: p.repuesto, zona: p.zona, size: "Pequeña", aliases: "" });
     return O("coroca", id, p.precio, "", {
-      origin: "colaborador", quotedAt: `${FECHA_PRECIOS_COROCA}T12:00:00.000Z`, agotado: p.agotado, kind: p.original ? "original" : "desconocido",
+      origin: "colaborador", quotedAt: `${p.url ? FECHA_PRECIOS_ML : FECHA_PRECIOS_COROCA}T12:00:00.000Z`, url: p.url, antes: p.antes, agotado: p.agotado, kind: p.original ? "original" : "desconocido",
       fits: { marca: p.marca, modelos: p.modelos, desde: p.desde, hasta: p.hasta },
     });
   });
@@ -107,7 +109,10 @@ export const FACTORS = {
 export function seedHistory(offers: Offer[], now = new Date()): PricePoint[] {
   return offers.flatMap((o): PricePoint[] => {
     // Precios reales de un colaborador: solo lo visto, sin historial emulado.
-    if (o.origin === "colaborador") return [{ partId: o.partId, storeId: o.storeId, price: o.price, date: o.quotedAt, origin: "colaborador" as const }];
+    if (o.origin === "colaborador") return [
+      ...HISTORIAL_REAL.filter((h) => h.partId === o.partId && h.storeId === o.storeId).map((h) => ({ ...h, date: `${h.date}T12:00:00.000Z`, origin: "colaborador" as const })),
+      { partId: o.partId, storeId: o.storeId, price: o.price, date: o.quotedAt, origin: "colaborador" as const },
+    ];
     const f = FACTORS[o.partId.startsWith("optico") ? "sube" : ["radiador", "condensador"].includes(o.partId) ? "baja" : "estable"];
     const points = f.map((factor, i) => ({
       partId: o.partId, storeId: o.storeId, origin: "demo" as const,

@@ -23,6 +23,8 @@ export interface Offer {
   quotedFor: { marca: string; modelo: string; anio: number; fase: string; motor: string };
   note?: string; quotedAt: string; validUntil?: string; origin: "demo" | "manual" | "colaborador";
   agotado?: boolean;
+  /** Publicación donde se vio el precio (hoy, Mercado Libre) y el precio tachado que mostraba */
+  url?: string; antes?: number;
   /** Para qué autos publica la tienda el producto */
   fits?: { marca: string; modelos: string[]; desde?: number; hasta?: number };
 }

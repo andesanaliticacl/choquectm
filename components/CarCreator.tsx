@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { Check, ChevronLeft, ChevronRight, ImagePlus, Search, Volume2, VolumeX, X } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
+import BuscarPatente from "@/components/BuscarPatente";
 import { HelmetPicker } from "@/components/Helmet";
 import { categoria } from "@/services/pilot";
 import { AUTOS, carrocerias, tipoValido } from "@/services/autos";
@@ -140,6 +141,7 @@ function Game({ initial, close }: { initial: Vehicle | "nuevo"; close: () => voi
           ) : (
             <motion.div key={step} initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="mt-4 flex-1" onKeyDown={enter}>
               {step === 0 && <>
+                {!editing && <BuscarPatente inicial={v.patente} onAuto={(patente, d) => { setV((x) => ({ ...x, ...d, patente, tipo: d.tipo ?? tipoValido({ ...d, tipo: x.tipo }) })); setError(""); setStep(3); sfx("next"); notify(`Encontramos un ${d.marca} ${d.modelo} ${d.anio}. Revisa que sea el tuyo.`); }} />}
                 <h2 className="mb-3 text-xl font-bold">¿Qué marca es?</h2>
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{Object.keys(AUTOS).map((b) => <button key={b} type="button" className={tile(v.marca === b)} onClick={() => pick(v.marca === b ? { marca: b } : { marca: b, modelo: "", version: "", fase: "", motor: "", foto: "" })}>{b}</button>)}</div>
                 <input className={`${field} mt-3`} aria-label="Otra marca" placeholder="¿Otra marca? Escríbela" value={v.marca in AUTOS ? "" : v.marca} onChange={(e) => set({ marca: e.target.value })} />

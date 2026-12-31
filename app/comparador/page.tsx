@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import Select from "@/components/Select";
 import { useApp } from "@/contexts/AppContext";
 import { CompatBadge, DemoTag, Empty, Header } from "@/components/ui";
+import PrecioFacil from "@/components/PrecioFacil";
 import { Trend } from "@/components/PriceHistory";
 import { evaluateCompat, grossPrice } from "@/services/compat";
 import { clp, fecha } from "@/utils/format";
@@ -13,6 +14,12 @@ export default function Comparador() {
   if (!vehicle || !items.length) return <Empty text="Arma tu lista para comparar precios." href="/lista" cta="Ir a mi lista" />;
   const name = (id: string) => items.find((i) => i.partId === id)?.nombre ?? id;
   const store = (id: string) => stores.find((s) => s.id === id)!.nombre;
+  // La tienda elegida para cada pieza; si no hay, la más barata que podría servirle.
+  const elegidas = items.filter((i) => i.incluida).flatMap((i) => {
+    const storeId = result.best.lines.find((l) => l.partId === i.partId)?.storeId
+      ?? offers.filter((o) => o.partId === i.partId && evaluateCompat(o, vehicle, i.zona).estado !== "rojo").sort((a, b) => Number(!!a.agotado) - Number(!!b.agotado) || grossPrice(a) - grossPrice(b))[0]?.storeId;
+    return storeId ? [{ i, storeId }] : [];
+  });
 
   return (
     <div>
@@ -34,6 +41,12 @@ export default function Comparador() {
         <p className="mt-1 text-xs text-white/80">Cálculo: en las mismas piezas, precio de la tienda más cara que las cubre menos el de esta combinación.</p>
         <Link href="/lista#compra" className="btn-primary mt-3">Ver mi compra</Link>
       </section>
+
+      {elegidas.length > 0 && <>
+        <h2 className="mb-2 mt-6 text-2xl font-bold">¿Compro ahora o espero?</h2>
+        <div className="grid items-start gap-3 md:grid-cols-2">{elegidas.map(({ i, storeId }) => <PrecioFacil key={i.id} partId={i.partId} storeId={storeId} titulo={i.nombre} />)}</div>
+        <h2 className="mt-6 text-2xl font-bold">Todas las tiendas</h2>
+      </>}
 
       <p className="mb-1 mt-5 text-xs text-petroleo-600 lg:hidden">Desliza la tabla para ver todas las tiendas →</p>
       <div className="card mt-2 overflow-x-auto p-0 lg:mt-5">

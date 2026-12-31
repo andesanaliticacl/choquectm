@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ClipboardList, MessageCircle } from "lucide-react";
+import { ClipboardList, ExternalLink, MessageCircle } from "lucide-react";
 import ProductImage from "@/components/ProductImage";
+import PrecioFacil from "@/components/PrecioFacil";
 import { Trend } from "@/components/PriceHistory";
 import { Guardar } from "@/components/ProductCard";
 import { urlCategoria } from "@/components/categorias";
@@ -41,6 +42,8 @@ export default function Repuesto() {
             {enLista && <Link href="/lista" className="btn-soft">Ver mi lista</Link>}
           </div>
 
+          {mejor && <><h2 className="mb-2 mt-8 text-2xl font-bold">¿Compro ahora o espero?</h2><PrecioFacil partId={p.id} storeId={mejor.o.storeId} /></>}
+
           <h2 className="mb-2 mt-8 text-2xl font-bold">Precios por tienda</h2>
           {!ofertas.length && <p className="card text-petroleo-600">Ninguna tienda ha publicado este precio todavía.</p>}
           <ul className="overflow-hidden rounded-lg bg-carta">
@@ -52,12 +55,13 @@ export default function Repuesto() {
                 <li key={o.storeId} className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-petroleo-100 p-4 last:border-0">
                   <div className="min-w-[180px] flex-1">
                     <p className="text-lg font-bold">{c ? <Link href={`/colaboradores/${c.id}`} className="underline">{c.nombre}</Link> : stores.find((s) => s.id === o.storeId)?.nombre}</p>
-                    <p className="text-petroleo-600">{o.origin === "colaborador" ? `Precio visto el ${fecha(o.quotedAt)}` : o.origin === "manual" ? `Lo anotaste el ${fecha(o.quotedAt)}` : "Precio de ejemplo"}</p>
+                    <p className="text-petroleo-600">{o.origin === "colaborador" ? `Precio ${o.url ? "en Mercado Libre, " : ""}visto el ${fecha(o.quotedAt)}` : o.origin === "manual" ? `Lo anotaste el ${fecha(o.quotedAt)}` : "Precio de ejemplo"}</p>
                     {compat && <div className="mt-1"><CompatBadge estado={compat.estado} />{compat.estado !== "verde" && <p className="text-petroleo-600">{compat.motivo}</p>}</div>}
                     {real && history.filter((h) => h.partId === p.id && h.storeId === o.storeId).length > 1 && <Trend partId={p.id} storeId={o.storeId} />}
                   </div>
-                  <div><p className="text-2xl font-bold">{clp(price)}</p>{o.agotado && <p className="font-semibold text-alerta-600">Agotado</p>}{baja && <p className="font-semibold text-ahorro-600">Bajó {baja.pct}%</p>}</div>
-                  {c && <a className="btn-primary w-full sm:w-auto" target="_blank" rel="noreferrer" href={`https://wa.me/${c.ventas[0].replace(/\D/g, "")}?text=${encodeURIComponent(`Hola ${c.nombre}, me interesa: ${p.nombre}. ${o.agotado ? "¿Cuándo llega?" : "¿Lo tienen?"}`)}`}><MessageCircle size={18} />{o.agotado ? "Preguntar cuándo llega" : "Pedir por WhatsApp"}</a>}
+                  <div><p className="text-2xl font-bold">{clp(price)}</p>{o.agotado && <p className="font-semibold text-alerta-600">Agotado</p>}{o.antes && <p className="text-petroleo-600">Antes <s>{clp(o.antes)}</s></p>}{baja && <p className="font-semibold text-ahorro-600">Bajó {baja.pct}%</p>}</div>
+                  {o.url && <a className="btn-primary w-full sm:w-auto" target="_blank" rel="noreferrer" href={o.url}><ExternalLink size={18} />Ver en Mercado Libre</a>}
+                  {c && <a className={`${o.url ? "btn-soft" : "btn-primary"} w-full sm:w-auto`} target="_blank" rel="noreferrer" href={`https://wa.me/${c.ventas[0].replace(/\D/g, "")}?text=${encodeURIComponent(`Hola ${c.nombre}, me interesa: ${p.nombre}. ${o.agotado ? "¿Cuándo llega?" : "¿Lo tienen?"}`)}`}><MessageCircle size={18} />{o.agotado ? "Preguntar cuándo llega" : "Pedir por WhatsApp"}</a>}
                 </li>
               );
             })}

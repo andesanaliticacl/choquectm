@@ -8,6 +8,8 @@ export const FECHA_PRECIOS_COROCA = "2026-12-16";
 export interface PrecioColaborador {
   repuesto: string; precio: number; zona: Zone; marca: string; modelos: string[];
   desde?: number; hasta?: number; agotado?: boolean; original?: boolean;
+  /** Enlace a la publicación y precio tachado, si viene de Mercado Libre. */
+  url?: string; antes?: number;
 }
 type Extra = Partial<Pick<PrecioColaborador, "desde" | "hasta" | "agotado" | "original">>;
 const P = (repuesto: string, precio: number, zona: Zone, marca: string, modelos: string[], extra: Extra = {}): PrecioColaborador =>

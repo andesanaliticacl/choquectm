@@ -30,7 +30,7 @@ describe("buscador", () => {
     expect(precios).toEqual([...precios].sort((a, b) => a - b));
   });
   it("filtra por tienda, marca, precio y guardados", () => {
-    expect(buscar("", { tienda: "coroca" })).toHaveLength(22);
+    expect(buscar("", { tienda: "coroca" })).toHaveLength(66);
     expect(buscar("", { marca: "Chery" }).every((x) => x.ofertas.every((y) => y.o.fits?.marca === "Chery"))).toBe(true);
     expect(buscar("", { tienda: "coroca", max: "10000" }).every((x) => x.ofertas[0].price <= 10000)).toBe(true);
     expect(buscar("", { siguiendo: "si" }, null, ["capo"]).map((x) => x.p.id)).toEqual(["capo"]);
