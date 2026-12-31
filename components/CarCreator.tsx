@@ -52,6 +52,8 @@ function Game({ initial, close }: { initial: Vehicle | "nuevo"; close: () => voi
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+  /** Auto encontrado por patente, a la espera de un "sí, es mi auto". */
+  const [hallado, setHallado] = useState(false);
   const [sound, setSound] = useState(false);
 
   const sfx = (k: Parameters<typeof play>[0]) => sound && play(k);
@@ -80,9 +82,13 @@ function Game({ initial, close }: { initial: Vehicle | "nuevo"; close: () => voi
     const p = problem(step);
     if (p) return setError(p);
     if (step < STEPS.length - 1) { sfx("next"); setV((x) => ({ ...x, tipo: tipoValido(x) })); setStep(step + 1); return; }
+    guardar();
+  }
+
+  function guardar() {
     // Al terminar, revisa los pasos obligatorios (por si se saltó alguno al editar).
     const bad = STEPS.findIndex((_, i) => problem(i));
-    if (bad >= 0) { setStep(bad); return setError(problem(bad)); }
+    if (bad >= 0) { setHallado(false); setStep(bad); return setError(problem(bad)); }
     const saved: Vehicle = { ...v, tipo: tipoValido(v), id: v.id ?? `v${Date.now()}`, patente: v.patente.toUpperCase().trim(), vin: v.vin.toUpperCase() };
     saveVehicle(saved); setActive(saved.id); setV(saved); setDone(true); sfx("win");
   }
@@ -119,7 +125,7 @@ function Game({ initial, close }: { initial: Vehicle | "nuevo"; close: () => voi
               </motion.div>
             </AnimatePresence>
             <p className="absolute left-3 top-2 text-lg font-bold text-neutral-900">{v.marca || "¿Marca?"} <span>{v.modelo}</span></p>
-            {step >= 2 && <p className="absolute right-3 top-2 rounded-lg bg-neutral-900 px-2 py-1 text-sm font-bold">{v.anio}</p>}
+            {(step >= 2 || hallado) && <p className="absolute right-3 top-2 rounded-lg bg-neutral-900 px-2 py-1 text-sm font-bold">{v.anio}</p>}
             {v.patente && <p className="absolute bottom-2 right-3 rounded-md border-2 border-slate-900 bg-white px-2 text-sm font-bold tracking-widest text-slate-900">{v.patente.toUpperCase()}</p>}
           </div>
 
@@ -139,9 +145,18 @@ function Game({ initial, close }: { initial: Vehicle | "nuevo"; close: () => voi
               </div>
             </motion.div>
           ) : (
-            <motion.div key={step} initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="mt-4 flex-1" onKeyDown={enter}>
-              {step === 0 && <>
-                {!editing && <BuscarPatente inicial={v.patente} onAuto={(patente, d) => { setV((x) => ({ ...x, ...d, patente, tipo: d.tipo ?? tipoValido({ ...d, tipo: x.tipo }) })); setError(""); setStep(3); sfx("next"); notify(`Encontramos un ${d.marca} ${d.modelo} ${d.anio}. Revisa que sea el tuyo.`); }} />}
+            <motion.div key={step} initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="mt-4 flex-1" onKeyDown={hallado ? undefined : enter}>
+              {hallado && <div className="text-center">
+                <h2 className="text-2xl font-bold">¿Es este tu auto?</h2>
+                <p className="mt-2 text-xl font-bold text-ambar-400">{v.marca} {v.modelo} {v.anio}</p>
+                <p className="text-white/70">{[v.version, v.motor, v.tipo].filter(Boolean).join(" · ")}</p>
+                <div className="mt-5 grid gap-2">
+                  <button type="button" className="btn-primary text-lg" onClick={guardar}><Check size={20} />Sí, guardar mi auto</button>
+                  <button type="button" className="btn border border-white/40" onClick={() => setHallado(false)}>Corregir algo</button>
+                </div>
+              </div>}
+              {step === 0 && !hallado && <>
+                {!editing && <BuscarPatente inicial={v.patente} onAuto={(patente, d) => { setV((x) => ({ ...x, ...d, patente, tipo: d.tipo ?? tipoValido({ ...d, tipo: x.tipo }) })); setError(""); setHallado(true); sfx("next"); }} />}
                 <h2 className="mb-3 text-xl font-bold">¿Qué marca es?</h2>
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{Object.keys(AUTOS).map((b) => <button key={b} type="button" className={tile(v.marca === b)} onClick={() => pick(v.marca === b ? { marca: b } : { marca: b, modelo: "", version: "", fase: "", motor: "", foto: "" })}>{b}</button>)}</div>
                 <input className={`${field} mt-3`} aria-label="Otra marca" placeholder="¿Otra marca? Escríbela" value={v.marca in AUTOS ? "" : v.marca} onChange={(e) => set({ marca: e.target.value })} />
@@ -202,7 +217,7 @@ function Game({ initial, close }: { initial: Vehicle | "nuevo"; close: () => voi
             </motion.div>
           )}
 
-          {!done && (
+          {!done && !hallado && (
             <div className="sticky bottom-0 -mx-4 mt-4 bg-[#2c2a2a] px-4 py-3">
               {error && <p role="alert" className="mb-2 text-center text-sm font-bold text-red-300">{error}</p>}
               <div className="flex gap-2">
