@@ -1,6 +1,15 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { COLABORADORES, destino } from "@/config";
+import { CATEGORIAS } from "@/components/categorias";
+import { COLABORADORES, CONTACTO, destino, NEGOCIO_WHATSAPP, TALLERES, waLink } from "@/config";
+
+it.each(CATEGORIAS)("la categoría $zona tiene su foto", (c) => expect(existsSync(`public${c.foto}`)).toBe(true));
+
+it("el WhatsApp que se muestra es el mismo que se abre", () => {
+  expect(NEGOCIO_WHATSAPP).toBe(CONTACTO.whatsapp.replace(/\D/g, ""));
+  expect(waLink("Hola")).toBe("https://wa.me/56922372677?text=Hola");
+});
+it("se puede elegir a Garage Roberto Espinoza como taller", () => expect(TALLERES.map((t) => t.id)).toContain("garage-re"));
 
 describe("páginas de colaboradores", () => {
   it.each(COLABORADORES)("$nombre tiene lo necesario para su página", (c) => {

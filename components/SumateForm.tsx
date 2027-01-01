@@ -39,6 +39,8 @@ export default function SumateForm({ tipo, ofrece = "" }: { tipo: TipoSumate; of
     <div className="mx-auto max-w-xl">
       <h1 className="h1">Suma tu negocio a ChoqueCTM</h1>
       <p className="mb-4 text-petroleo-600">Estamos en marcha blanca. Déjanos tus datos y te contactamos para mostrarte aquí.</p>
+      <a className="btn-primary mb-4 w-full" target="_blank" rel="noreferrer" href={waLink("Hola, quiero sumar mi negocio a ChoqueCTM. ¿Conversamos los términos?")}><MessageCircle size={18} />Conversemos por WhatsApp: {CONTACTO.whatsapp}</a>
+      <p className="mb-2 font-semibold">O deja tus datos aquí:</p>
       <form noValidate onSubmit={submit} className="card space-y-3">
         <fieldset>
           <legend className="label">¿Qué quieres sumar?</legend>

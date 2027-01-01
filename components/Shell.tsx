@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Car, ClipboardList, Heart, Home, Menu, Moon, Sun, X } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
-import { SERVICIOS } from "@/services/servicios";
+import { MENU_SERVICIOS } from "@/services/servicios";
 import CarCreator from "./CarCreator";
 import { CATEGORIAS, urlCategoria } from "./categorias";
 import Footer from "./Footer";
@@ -55,7 +55,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         </nav>
         {menu && (
           <nav aria-label="Menú" className="max-h-[65vh] overflow-y-auto bg-barra px-4 py-2 lg:hidden">
-            {[...CATEGORIAS.map((c) => [urlCategoria(c.zona), c.zona]), ...SERVICIOS.map((s) => [`/servicios/${s.id}`, s.nombre]), ["/emergencia", "¿Chocaste? Qué hacer"], ["/sumate", "Suma tu negocio"]].map(([href, label]) => (
+            {[...CATEGORIAS.map((c) => [urlCategoria(c.zona), c.zona]), ...MENU_SERVICIOS.map((s) => [s.href, s.nombre]), ["/emergencia", "¿Chocaste? Qué hacer"], ["/sumate", "Suma tu negocio"]].map(([href, label]) => (
               <Link key={href} href={href} onClick={() => setMenu(false)} className="flex min-h-12 items-center border-b border-white/10 font-medium">{label}</Link>
             ))}
           </nav>

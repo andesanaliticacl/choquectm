@@ -1,10 +1,10 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, ExternalLink, MessageCircle } from "lucide-react";
 import ProductosDe from "@/components/ProductosDe";
+import Unete from "@/components/Unete";
 import { COLABORADORES, destino } from "@/config";
 
 type Props = { params: Promise<{ id: string }> };
@@ -75,7 +75,7 @@ export default async function Pagina({ params }: Props) {
           <a className="btn-primary w-full sm:w-auto" target="_blank" rel="noreferrer" href={sitio.url}>Ir a {sitio.nombre}<ExternalLink size={18} /></a>
         </section>
       )}
-      <p className="mt-6 text-petroleo-600">¿Tienes un negocio automotriz? <Link className={enlace} href="/sumate">Pide tu página aquí</Link></p>
+      <div className="mt-8"><Unete titulo="¿Quieres una página como esta?" /></div>
     </article>
   );
 }

@@ -1,5 +1,5 @@
 /** WhatsApp de tu negocio (solo números, con 56). Si está vacío, quien envía elige el contacto. */
-export const NEGOCIO_WHATSAPP = "";
+export const NEGOCIO_WHATSAPP = "56922372677";
 export const waLink = (texto: string) => `https://wa.me/${NEGOCIO_WHATSAPP}?text=${encodeURIComponent(texto)}`;
 
 /** Marcha blanca: cambia la fecha de inicio o la duración aquí. */
@@ -61,8 +61,11 @@ export const COLABORADORES: Colaborador[] = [
 /** Los colaboradores que venden repuestos. */
 export const TIENDAS = COLABORADORES.filter((c) => c.tipo === "tienda");
 
+/** Los talleres que se pueden elegir en /servicios/taller. */
+export const TALLERES = COLABORADORES.filter((c) => c.tipo === "taller");
+
 /** Contacto de ChoqueCTM. Lo vacío no se muestra. */
-export const CONTACTO = { email: "contacto.pascualdelgado@gmail.com", instagram: "choquectm" };
+export const CONTACTO = { email: "contacto.pascualdelgado@gmail.com", instagram: "choquectm", whatsapp: "+56 9 2237 2677" };
 
 /** Marcas que cubren hoy los colaboradores. */
 export const MARCAS = ["Foton", "Chery", "Great Wall", "Haval", "JAC", "Maxus", "Changan", "Dongfeng", "FAW"];

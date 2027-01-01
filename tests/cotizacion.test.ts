@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FOTOS } from "@/data/fotos";
-import { catalog } from "@/mock/seed";
+import { catalog, seedOffers } from "@/mock/seed";
+import { buscarRepuestos, FILTROS } from "@/services/buscar";
 import { storeMessage } from "@/services/message";
 import { filaVacia, revisarFilas, totalFilas } from "@/services/cotizacion";
 
@@ -32,11 +33,25 @@ it("el mensaje a la tienda no deja huecos si faltan datos del auto", () => {
 });
 
 describe("fotos de productos", () => {
+  seedOffers(); // agrega al catálogo los productos de la tienda
   it("cada foto es de un repuesto que existe, tiene archivo y dice de quién es", () => {
     for (const [id, f] of Object.entries(FOTOS)) {
       expect(catalog.some((c) => c.id === id), id).toBe(true);
       expect(existsSync(`public${f.src}`), f.src).toBe(true);
       expect(f.de.length, id).toBeGreaterThan(0);
     }
+  });
+  it("salen primero los que tienen foto, sin adelantarse a lo que le sirve al auto", () => {
+    const d = { catalog, offers: seedOffers(), q: "", f: FILTROS, seguidos: [] };
+    expect(buscarRepuestos({ ...d, auto: null }).slice(0, 12).every((r) => FOTOS[r.p.id])).toBe(true);
+    const midi = { id: "x", marca: "Foton", modelo: "Midi", anio: 2016, version: "", fase: "", motor: "1.3", patente: "", vin: "", tipo: "Furgón" as const };
+    const r = buscarRepuestos({ ...d, auto: midi });
+    const verdes = r.map((x) => x.ofertas[0]?.compat?.estado === "verde" && !x.ofertas[0].o.agotado);
+    expect(verdes.lastIndexOf(true)).toBe(verdes.filter(Boolean).length - 1);
+  });
+  it("todos los productos de Mercado Libre tienen foto", () => {
+    const ml = catalog.filter((c) => c.id.startsWith("coroca-ml-"));
+    expect(ml).toHaveLength(44);
+    expect(ml.filter((c) => !FOTOS[c.id]).map((c) => c.id)).toEqual([]);
   });
 });

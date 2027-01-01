@@ -1,5 +1,6 @@
 import type { CatalogPart, Compat, Offer, Vehicle } from "@/types";
 import { evaluateCompat, grossPrice } from "@/services/compat";
+import { FOTOS } from "@/data/fotos";
 import { normalizar } from "@/utils/format";
 
 export const FILTROS = { zona: "", marca: "", tienda: "", tipo: "", compat: "", orden: "", siguiendo: "", min: "", max: "" };
@@ -41,7 +42,8 @@ export function buscarRepuestos(d: { catalog: CatalogPart[]; offers: Offer[]; au
   const precio = (r: Resultado) => r.ofertas[0]?.price ?? Infinity;
   const signo = f.orden === "mayor" ? -1 : 1;
   return res.sort((a, b) => {
-    if (!f.orden) return nota(a) - nota(b);
+    // A igual conveniencia, primero lo que tiene foto real.
+    if (!f.orden) return nota(a) - nota(b) || Number(!FOTOS[a.p.id]) - Number(!FOTOS[b.p.id]);
     // Lo que no tiene precio va siempre al final.
     if (!a.ofertas.length || !b.ofertas.length) return Number(!a.ofertas.length) - Number(!b.ofertas.length);
     return signo * (precio(a) - precio(b));
