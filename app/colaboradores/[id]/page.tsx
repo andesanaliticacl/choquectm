@@ -29,9 +29,11 @@ export default async function Pagina({ params }: Props) {
   const boton = "btn border-2 border-white";
   const datos: [string, ReactNode][] = [
     ["Dirección", c.direccion ? <a key="d" className={enlace} target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.direccion)}`}>{c.direccion}</a> : pendiente],
-    ["Horario", c.horario || pendiente],
+    ...(c.referencia ? [["Referencia", c.referencia] as [string, ReactNode]] : []),
+    ["Horario", c.horario ? c.horario.split(" · ").map((h) => <span key={h} className="block">{h}</span>) : pendiente],
     [c.tipo === "tienda" ? "Ventas" : "Teléfono", c.ventas.length ? c.ventas.map((t) => <a key={t} className={`${enlace} flex min-h-11 items-center`} href={`tel:+${digitos(t)}`}>{t}</a>) : pendiente],
     ...(c.atencion ? [["Atención al cliente", <a key="a" className={`${enlace} flex min-h-11 items-center`} href={`tel:+${digitos(c.atencion)}`}>{c.atencion}</a>] as [string, ReactNode]] : []),
+    ...(c.correo ? [["Correo", <a key="c" className={`${enlace} flex min-h-11 items-center break-all`} href={`mailto:${c.correo}`}>{c.correo}</a>] as [string, ReactNode]] : []),
     ...(c.instagram ? [["Instagram", <a key="i" className={`${enlace} break-all`} target="_blank" rel="noreferrer" href={`https://www.instagram.com/${c.instagram}/`}>@{c.instagram}</a>] as [string, ReactNode]] : []),
   ];
 
@@ -57,6 +59,7 @@ export default async function Pagina({ params }: Props) {
         <section aria-labelledby="t-hace">
           <h2 id="t-hace" className="h2 mb-3">{c.tipo === "tienda" ? "Qué vende" : "Qué hace"}</h2>
           <ul className="grid gap-x-8 sm:grid-cols-2">{c.hace.map((h) => <li key={h} className="flex min-h-14 items-center gap-3 border-b border-petroleo-100 text-lg font-semibold"><Check size={20} className="shrink-0 text-ambar-500" />{h}</li>)}</ul>
+          {c.foto && <figure className="mt-8 max-w-md"><img src={c.foto} alt={`Entrada de ${c.nombre}`} className="w-full rounded-lg" /><figcaption className="mt-2 font-semibold">Así se ve la entrada</figcaption></figure>}
         </section>
         <section aria-labelledby="t-datos" className="card">
           <h2 id="t-datos" className="mb-2 text-xl font-bold">Datos</h2>

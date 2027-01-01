@@ -18,6 +18,11 @@ export interface Colaborador {
   web: string;
   /** Otros sitios suyos. Si no hay web, su página lleva a Mercado Libre y, si tampoco hay, a Instagram. */
   mercadoLibre?: string; instagram?: string;
+  correo?: string;
+  /** Cómo ubicarlo, por ejemplo "Cerca de Metro Matta". */
+  referencia?: string;
+  /** Foto de la entrada, en public/. */
+  foto?: string;
   /** Color de su marca (se usa con letra blanca encima). */
   color: string;
   /** Una frase que resume lo que hace, y la lista de lo que ofrece. */
@@ -42,12 +47,15 @@ export const COLABORADORES: Colaborador[] = [
     resumen: "Repuestos para autos chinos, con foco en Foton y Chery.",
     hace: ["Mecánica y mantención", "Frenos", "Dirección y suspensión", "Sensores y electrónica", "Aceites y filtros"],
   },
-  // Datos de contacto por confirmar: la ficha muestra solo lo que esté lleno.
+  // Mismos datos que negocio/config.ts de su propia página (2026-12-31).
   {
-    id: "garage-re", nombre: "Garage Roberto Espinoza", detalle: "Taller mecánico", tipo: "taller", logo: "/colaboradores/garage-roberto-espinoza.png", web: "",
-    direccion: "", horario: "", ventas: [], atencion: "", instagram: "garagerobertoespinoza", color: "#0a4694",
-    resumen: "Taller mecánico automotriz especializado.",
-    hace: ["Afinamiento", "Mantención", "Mecánica", "Frenos", "Desabolladura y pintura"],
+    id: "garage-re", nombre: "Garage Roberto Espinoza", detalle: "Taller mecánico multimarcas", tipo: "taller", logo: "/colaboradores/garage-roberto-espinoza.png", web: "https://garagerobertoespinoza-green.vercel.app",
+    direccion: "Roberto Espinoza 1150, Santiago Centro", referencia: "Cerca de Metro Matta",
+    horario: "Lunes a viernes 09:30 a 18:00 · Sábado 09:30 a 14:30 · Domingos y feriados cerrado",
+    ventas: ["+56 9 5735 3998"], atencion: "", correo: "garagerobertoespinoza@gmail.com", instagram: "garagerobertoespinoza", color: "#0a4694",
+    foto: "/colaboradores/garage-roberto-espinoza-fachada.jpg",
+    resumen: "Mecánica, frenos, pintura y desabolladura en Santiago Centro.",
+    hace: ["Afinamiento", "Mantención", "Mecánica", "Frenos", "Desabolladura y pintura", "Scanner", "Batería y partes eléctricas", "Balanceo", "GPS y corta corriente"],
   },
 ];
 /** Los colaboradores que venden repuestos. */
