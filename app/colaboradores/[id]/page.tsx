@@ -42,7 +42,7 @@ export default async function Pagina({ params }: Props) {
       <section className="grid overflow-hidden rounded-lg text-white lg:grid-cols-[1.3fr_1fr]" style={{ background: c.color }}>
         <div className="p-6 sm:p-10 lg:py-14">
           <p className="font-medium">{c.detalle} · Trabaja con ChoqueCTM</p>
-          <h1 className="mt-2 font-titular text-[42px] uppercase leading-[.95] sm:text-[60px]">{c.nombre}</h1>
+          <h1 className="mt-2 titular text-[42px] leading-[.95] sm:text-[60px]">{c.nombre}</h1>
           <p className="mt-4 max-w-md text-xl">{c.resumen}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             {sitio && <a className={`${boton} bg-white text-neutral-900 hover:bg-neutral-200`} target="_blank" rel="noreferrer" href={sitio.url}>Ir a {sitio.nombre}<ExternalLink size={18} /></a>}

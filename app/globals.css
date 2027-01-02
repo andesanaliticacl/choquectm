@@ -29,6 +29,8 @@ body { @apply bg-fondo text-petroleo-900 antialiased; }
   .label { @apply mb-1 block text-base font-medium text-petroleo-600; }
   .h1 { @apply text-3xl font-bold; }
   .h2 { @apply text-2xl font-bold sm:text-[28px]; }
+  /* La letra de la marca solo existe en cursiva 800: hay que pedirla así, o Safari en iPhone usa otra. */
+  .titular { @apply font-titular uppercase italic; font-weight: 800; }
   .sin-barra { scrollbar-width: none; }
   .sin-barra::-webkit-scrollbar { display: none; }
 }

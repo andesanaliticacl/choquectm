@@ -17,11 +17,11 @@ export default function Hero() {
         <div className={`${panel} -right-px bottom-0 left-[46%] h-[49.5%] bg-[#33363b] [clip-path:polygon(7%_0,100%_0,100%_100%,1%_100%)]`}><img src="/portada/choque.webp" alt="" className="absolute inset-y-0 left-0 h-full w-[57%] object-cover object-[50%_48%] [mask-image:linear-gradient(to_right,black_85%,transparent)]" /></div>
         <img src="/logo.png" alt="" className="absolute bottom-[13%] right-[3%] h-[62%] w-auto" />
       </div>
-      <div className="relative px-5 pb-24 pt-8 sm:w-[47%] sm:px-10 sm:pb-24 sm:pt-12 lg:min-h-[430px] lg:pl-16 lg:pt-16">
-        <h1 className="font-titular text-[44px] uppercase leading-[.95] sm:text-[48px] lg:text-[68px]">Compara antes de comprar</h1>
-        <p className="mt-3 max-w-sm text-xl font-medium">Precios de repuestos de cada tienda, en un solo lugar.</p>
-        <img src="/portada/choque.webp" alt="" className="absolute bottom-14 right-0 h-24 w-36 object-cover object-[50%_40%] [clip-path:polygon(18%_0,100%_0,100%_100%,0_100%)] sm:hidden" />
-        <div className="mt-5">
+      <div className="relative px-5 pb-28 pt-6 sm:w-[47%] sm:px-10 sm:pb-24 sm:pt-12 lg:min-h-[430px] lg:pl-16 lg:pt-16">
+        <h1 className="titular text-[44px] leading-[.95] sm:text-[48px] lg:text-[68px]">Compara antes de comprar</h1>
+        <p className="mt-3 max-w-sm text-lg font-medium leading-snug sm:text-xl">Repuestos, tiendas y talleres que andan dispersos, en un solo lugar.</p>
+        <img src="/portada/choque.webp" alt="" className="absolute bottom-0 right-0 h-44 w-[52%] object-cover object-[50%_45%] [clip-path:polygon(18%_0,100%_0,100%_100%,0_100%)] sm:hidden" />
+        <div className="relative mt-4 sm:mt-5">
           {vehicle
             ? <Link href="/buscar" className="btn bg-neutral-900 text-white hover:bg-neutral-700">Repuestos para mi {vehicle.modelo}</Link>
             : <button className="btn bg-neutral-900 text-white hover:bg-neutral-700" onClick={() => setCreator("nuevo")}>Agregar mi auto</button>}

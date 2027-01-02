@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Car, Scale, MessageCircle, Package, Sparkles, Truck, Wrench } from "lucide-react";
+import { LifeBuoy, Package, Scale, Store, Sparkles, Truck, Wrench } from "lucide-react";
 import Carrusel from "@/components/Carrusel";
 import { CATEGORIAS, urlCategoria } from "@/components/categorias";
 import Colaboradores from "@/components/Colaboradores";
@@ -14,9 +14,9 @@ import { buscarRepuestos, FILTROS } from "@/services/buscar";
 import { SERVICIOS } from "@/services/servicios";
 
 const VENTAJAS = [
-  [Scale, "Compara tiendas", "El mismo repuesto, lado a lado"],
-  [Car, "Para tu auto", "Revisa si le sirve antes de ir"],
-  [MessageCircle, "Pide directo", "Le escribes tú a la tienda"],
+  [Store, "Todo en uno", "Tiendas y talleres juntos", "/buscar"],
+  [Scale, "Compara", "Precios lado a lado", "/comparar"],
+  [LifeBuoy, "Emergencias", "Qué hacer si chocas", "/emergencia"],
 ] as const;
 const ICONOS = { grua: Truck, traslado: Package, lavado: Sparkles };
 
@@ -31,12 +31,12 @@ export default function Inicio() {
     <>
       <Hero />
       <div className="mx-auto max-w-[1200px] px-4">
-        <ul className="relative z-10 mx-auto -mt-12 grid w-full max-w-4xl divide-y divide-white/15 rounded-lg bg-[#333131] text-white shadow-xl sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          {VENTAJAS.map(([Icon, t, d]) => <li key={t} className="flex items-center gap-3 px-4 py-3"><Icon size={28} className="shrink-0 text-ambar-400" /><span className="leading-snug"><b>{t}</b><span className="block text-white/80">{d}</span></span></li>)}
+        <ul className="relative z-10 mx-auto -mt-12 grid w-full max-w-4xl grid-cols-3 divide-x divide-white/15 overflow-hidden rounded-lg bg-[#333131] text-white shadow-xl">
+          {VENTAJAS.map(([Icon, t, d, href]) => <li key={t}><Link href={href} className="flex h-full flex-col items-center gap-1 px-1.5 py-2.5 text-center hover:bg-white/10 sm:flex-row sm:gap-3 sm:px-4 sm:py-3 sm:text-left"><Icon size={26} className="shrink-0 text-ambar-400" aria-hidden="true" /><span className="leading-tight sm:leading-snug"><b>{t}</b><span className="block text-white/80">{d}</span></span></Link></li>)}
         </ul>
 
-        <section aria-labelledby="t-precios" className="mt-10">
-          <div className="mb-4 flex items-center justify-between gap-3"><h2 id="t-precios" className="h2">Repuestos con precio</h2><Link href="/buscar" className="btn-primary shrink-0">Ver todos</Link></div>
+        <section aria-labelledby="t-precios" className="mt-7 sm:mt-10">
+          <div className="mb-3 sm:mb-4 flex items-center justify-between gap-3"><h2 id="t-precios" className="h2">Repuestos con precio</h2><Link href="/buscar" className="btn-primary shrink-0">Ver todos</Link></div>
           <Carrusel label="Repuestos con precio publicado">{publicados.map((r) => <ProductCard key={r.p.id} {...r} />)}</Carrusel>
         </section>
 
@@ -44,7 +44,7 @@ export default function Inicio() {
           <h2 id="t-categorias" className="h2 mb-4">Categorías</h2>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
             {CATEGORIAS.map((c, i) => (
-              <Link key={c.zona} href={urlCategoria(c.zona)} className={`group relative h-44 overflow-hidden rounded-lg sm:h-60 ${i < 2 ? "col-span-2 lg:col-span-3" : i === 4 ? "col-span-2" : "lg:col-span-2"} ${c.pieza ? "bg-[#e6e9ec] text-neutral-900" : "bg-[#24272b] text-white"}`}>
+              <Link key={c.zona} href={urlCategoria(c.zona)} className={`group relative h-36 overflow-hidden rounded-lg sm:h-60 ${i < 2 ? "col-span-2 lg:col-span-3" : i === 4 ? "col-span-2" : "lg:col-span-2"} ${c.pieza ? "bg-[#e6e9ec] text-neutral-900" : "bg-[#24272b] text-white"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={c.foto} alt="" loading="lazy" className={`absolute transition-transform duration-300 group-hover:scale-105 ${c.pieza ? `bottom-3 right-3 object-contain object-right-bottom mix-blend-multiply ${i === 4 ? "h-[86%] w-1/2" : "h-[62%] w-[85%] sm:h-[72%]"}` : "inset-0 size-full object-cover"}`} />
                 {!c.pieza && <span className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/25 to-transparent" />}
