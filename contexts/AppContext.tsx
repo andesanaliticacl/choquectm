@@ -4,6 +4,7 @@ import type { ListItem, Offer, Preferences, PricePoint, QuoteRequest, Store, Veh
 import { createRepositories } from "@/repositories";
 import { evaluateCompat, grossPrice } from "@/services/compat";
 import { normalizar } from "@/utils/format";
+import { MAX_COMPARAR } from "@/services/comparar";
 import { optimize } from "@/services/optimizer";
 import * as seed from "@/mock/seed";
 import { tipoValido } from "@/services/autos";
@@ -24,6 +25,7 @@ function useStore() {
   const [solicitudes, setSolicitudes] = useState<storage.Solicitud[]>([]);
   const [creator, setCreator] = useState<Vehicle | "nuevo" | null>(null);
   const [seguidos, setSeguidos] = useState<string[]>([]);
+  const [comparados, setComparados] = useState<string[]>([]);
 
   useEffect(() => {
     Promise.all([repos.vehicles.list(), repos.parts.list(), repos.stores.list(), repos.quotes.offers.list(),
@@ -34,7 +36,7 @@ function useStore() {
         // Lo guardado por el usuario se suma a los datos de demostración.
         s.custom.forEach((p) => { if (!seed.catalog.some((c) => c.id === p.id)) seed.catalog.push(p); });
         const manual = (o: Offer) => s.offers.some((x) => x.storeId === o.storeId && x.partId === o.partId);
-        setActiveId(s.activeId); setRecientes(s.recientes ?? []); setSolicitudes(s.solicitudes ?? []); setSeguidos(s.seguidos ?? []); setMax(s.prefs.maxTiendas);
+        setActiveId(s.activeId); setRecientes(s.recientes ?? []); setSolicitudes(s.solicitudes ?? []); setSeguidos(s.seguidos ?? []); setComparados((s.comparados ?? []).filter((id) => seed.catalog.some((c) => c.id === id)).slice(0, MAX_COMPARAR)); setMax(s.prefs.maxTiendas);
         setData({ vehicles: s.vehicles.map((v) => ({ ...v, tipo: tipoValido(v) })), items: s.items, stores, requests, prefs: s.prefs,
           offers: [...offers.filter((o) => !manual(o)), ...s.offers], history: [...history, ...s.history] });
       });
@@ -43,11 +45,11 @@ function useStore() {
   useEffect(() => {
     if (!data) return;
     storage.save({
-      vehicles: data.vehicles, activeId, items: data.items, prefs: data.prefs, recientes, solicitudes, seguidos,
+      vehicles: data.vehicles, activeId, items: data.items, prefs: data.prefs, recientes, solicitudes, seguidos, comparados,
       custom: seed.catalog.filter((p) => p.id.startsWith("custom-")),
       offers: data.offers.filter((o) => o.origin === "manual"), history: data.history.filter((p) => p.origin === "manual"),
     });
-  }, [data, activeId, recientes, solicitudes, seguidos]);
+  }, [data, activeId, recientes, solicitudes, seguidos, comparados]);
 
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(""), 3500); return () => clearTimeout(t); }, [toast]);
 
@@ -83,6 +85,14 @@ function useStore() {
     ready: !!data, ...d, vehicle, items, result, maxTiendas, toast,
     notify: setToast, seguidos,
     seguir(partId: string) { setSeguidos((all) => (all.includes(partId) ? all.filter((x) => x !== partId) : [...all, partId])); }, creator, setCreator,
+    comparados,
+    /** Agrega o quita un producto de la comparación. */
+    comparar(partId: string) {
+      if (comparados.includes(partId)) return setComparados(comparados.filter((x) => x !== partId));
+      if (comparados.length >= MAX_COMPARAR) return setToast(`Puedes comparar hasta ${MAX_COMPARAR}. Quita uno primero.`);
+      setComparados([...comparados, partId]);
+    },
+    vaciarComparacion() { setComparados([]); },
     recientes: recientes.filter((r) => r.vehicleId === vehicle?.id).map((r) => r.q),
     recordar(q: string) {
       if (!vehicle || q.trim().length < 2) return;

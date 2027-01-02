@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ClipboardList, ExternalLink, MessageCircle } from "lucide-react";
+import { BotonComparar } from "@/components/Comparar";
 import ProductImage from "@/components/ProductImage";
 import PrecioFacil from "@/components/PrecioFacil";
 import { Trend } from "@/components/PriceHistory";
@@ -40,6 +41,7 @@ export default function Repuesto() {
               ? <button className="btn-primary" disabled={enLista} onClick={() => { addPart(p.id); notify("Agregado a tu lista."); }}><ClipboardList size={18} />{enLista ? "Ya está en tu lista" : "Agregar a mi lista"}</button>
               : <button className="btn-primary" onClick={() => setCreator("nuevo")}>Agregar mi auto para saber si le sirve</button>}
             {enLista && <Link href="/lista" className="btn-soft">Ver mi lista</Link>}
+            <BotonComparar id={p.id} nombre={p.nombre} />
           </div>
 
           {mejor && <><h2 className="mb-2 mt-8 text-2xl font-bold">¿Compro ahora o espero?</h2><PrecioFacil partId={p.id} storeId={mejor.o.storeId} /></>}

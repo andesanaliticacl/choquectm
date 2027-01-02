@@ -6,6 +6,8 @@ export interface Solicitud { servicio: string; fecha: string; promos: boolean }
 export interface Saved {
   solicitudes?: Solicitud[];
   seguidos?: string[];
+  /** Productos elegidos para comparar (máximo 3) */
+  comparados?: string[];
   vehicles: Vehicle[]; activeId: string; items: ListItem[]; custom: CatalogPart[];
   prefs: Preferences; offers: Offer[]; history: PricePoint[]; recientes: Recent[];
 }

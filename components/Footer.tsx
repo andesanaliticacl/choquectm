@@ -21,6 +21,7 @@ export default function Footer() {
         <nav aria-label="Servicios"><h2 className="text-lg font-bold">Servicios</h2>{MENU_SERVICIOS.map((s) => <Link key={s.href} href={s.href} className={a}>{s.nombre}</Link>)}<Link href="/emergencia" className={a}>Qué hacer si chocaste</Link></nav>
         <nav aria-label="ChoqueCTM"><h2 className="text-lg font-bold">ChoqueCTM</h2>
           <ComoFunciona className={a} />
+          <Link href="/comparar" className={a}>Comparar productos</Link>
           <Link href="/sumate" className={a}>Suma tu negocio</Link>
           <a className={a} target="_blank" rel="noreferrer" href={waLink("Hola, vengo de ChoqueCTM.")}>WhatsApp {CONTACTO.whatsapp}</a>
           <a className={a} target="_blank" rel="noreferrer" href={`https://instagram.com/${CONTACTO.instagram}`}>Instagram</a>

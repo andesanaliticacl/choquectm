@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Heart } from "lucide-react";
+import { BotonComparar } from "@/components/Comparar";
 import ProductImage from "@/components/ProductImage";
 import { CompatBadge } from "@/components/ui";
 import { useApp } from "@/contexts/AppContext";
@@ -37,7 +38,7 @@ export default function ProductCard({ p, ofertas }: Resultado) {
             : mejor.compat ? <p className="mt-1"><CompatBadge estado={mejor.compat.estado} /></p>
             : autoDe(mejor.o) && <p className="mt-1 text-petroleo-600">Para {autoDe(mejor.o)}</p>}
         </> : <p className="mt-2 text-petroleo-600">Sin precio aún</p>}
-        <div className="mt-auto pt-3"><Link href={href} className={`${mejor ? "btn-primary" : "btn-soft"} w-full`}>{mejor ? "Ver precios" : "Ver repuesto"}</Link></div>
+        <div className="mt-auto pt-3"><Link href={href} className={`${mejor ? "btn-primary" : "btn-soft"} w-full`}>{mejor ? "Ver precios" : "Ver repuesto"}</Link><BotonComparar id={p.id} nombre={p.nombre} className="mt-2 w-full" /></div>
       </div>
     </article>
   );
